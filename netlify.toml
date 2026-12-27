@@ -1,0 +1,3 @@
+# Netlify-inställningar för IQRA. Rubriker finns i _headers, omdirigeringar i _redirects.
+[build]
+  publish = "."

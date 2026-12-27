@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IQRA</title>
+<meta name="claude:search" content="IQRA is a Quran recitation practice app with an Arabic and Swedish interface. You record yourself reciting a verse and the app draws your voice's pitch curve against a reference recitation, scores each word and gives one tip. It also has a Ramadan khatm plan for reading the whole Quran page by page in a chosen number of days with a shareable progress card, a memorization mode, streaks and stats, in a midnight blue and gold design.">
+<meta name="theme-color" content="#0F1B2D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F7F2E8,#0B1422);--card:light-dark(#fff,#15233A);--line:light-dark(#E6DFD0,#25364F);--ink:light-dark(#13213A,#F2ECE0);--mut:light-dark(#5B6576,#A9B4C4);--night:#0F1B2D;--night2:#172840;--night3:#22344F;--gold:#E8B54A;--goldtx:light-dark(#76540F,#E8B54A);--soft:light-dark(#EFE8DA,#1D2D46);--hit:#4FC79A;--hittx:light-dark(#1E7A55,#5FD3A5);--near:#F2C46B;--miss:#FF7F6E;--misstx:light-dark(#B42318,#FF8F80);--tip:light-dark(#FBEFCF,#2A2716)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.q{font-family:"Amiri Quran","Amiri",serif;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-bottom:88px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 18px 4px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.14em;font-size:19px;direction:ltr}
+.ib{width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px}
+.sec{padding:0 18px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.dark{background:var(--night);color:#F7F2E8;border-radius:26px;padding:20px;border:0}
+.dark .m{color:#A9B4C4}
+.m{color:var(--mut);font-size:14px}
+h1{font-size:26px;line-height:1.2;margin:2px 0 0;font-weight:600}
+h2{font-size:17px;margin:0;font-weight:600}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;font-weight:600;font-size:16px;padding:0 18px;width:100%}
+.gold{background:var(--gold);color:#0F1B2D}
+.ink{background:var(--ink);color:var(--bg)}
+.ghost{background:var(--card);border:1px solid var(--line)}
+.bar{height:6px;border-radius:6px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);border-radius:6px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.row{display:flex;align-items:center;gap:12px}
+.sp{justify-content:space-between}
+.list a,.list button{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;width:100%;text-align:start}
+.list>:last-child{border-bottom:0}
+.num{width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-weight:600;color:var(--goldtx);flex:none}
+nav.tabs{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:72px;max-width:520px;margin:0 auto;z-index:5}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--mut);text-decoration:none}
+nav.tabs a.on{color:var(--ink);font-weight:600}
+.verse{font-size:calc(34px * var(--qs,1));line-height:2;text-align:center;margin:0}
+.rv{all:unset;cursor:pointer;border-radius:8px;font-family:inherit}.rv:hover,.rv:focus-visible{background:var(--tip)}
+.w{border-radius:10px;padding:0 4px;transition:background .2s}
+.w.on{background:var(--tip);box-shadow:inset 0 -3px 0 var(--gold)}
+.w.ok{color:var(--hittx)}.w.mid{color:var(--goldtx)}.w.bad{color:var(--misstx)}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:16px;padding:4px}
+.seg button{min-height:44px;border-radius:12px;font-size:14px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:500}
+.chart{background:var(--night);color:#F7F2E8;border-radius:24px;padding:12px}
+.chart canvas{width:100%;height:190px;display:block}
+.hint{display:flex;align-items:center;gap:8px;background:var(--night2);border-radius:14px;padding:10px 12px;font-size:14px;margin-top:8px}
+.mic{width:104px;height:104px;border-radius:50%;background:var(--night);display:grid;place-items:center;box-shadow:0 0 0 6px var(--bg),0 0 0 9px var(--gold),0 12px 28px rgba(15,27,45,.3)}
+.mic.rec{background:var(--miss);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--bg),0 0 0 14px rgba(255,127,110,.45)}}
+.round{width:56px;height:56px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 4px 8px;text-align:center}
+.chip .q{font-size:22px;line-height:1.7;display:block}
+.chip b{font-size:12px}
+.sheet{position:fixed;inset:0;background:rgba(5,10,20,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet>div{background:var(--bg);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:20px 18px 28px;max-height:90vh;overflow:auto}
+.opt{display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--card);width:100%;text-align:start}
+.opt[aria-checked=true]{background:var(--night);color:#F7F2E8;border-color:var(--night)}
+.hide{display:inline-block;min-width:60px;height:38px;border-radius:12px;background:var(--soft);vertical-align:middle;border:2px dashed var(--line)}
+.path{position:relative}
+.node{display:flex;align-items:center;gap:14px;padding:10px 0}
+.dot{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:20px;flex:none;border:3px solid var(--ink);background:var(--card)}
+.dot.cur{background:var(--night);color:var(--gold);border-color:var(--gold);box-shadow:0 0 0 7px rgba(232,181,74,.22)}
+.dot.new{border-color:var(--line);color:var(--mut)}
+.stars{color:var(--gold);letter-spacing:2px;font-size:14px}
+.toast{position:fixed;bottom:96px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;z-index:30;font-size:14px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:11px;color:var(--mut)}
+.week i{display:block;height:32px;border-radius:9px;background:var(--soft);margin-bottom:4px}
+.week i.y{background:var(--ink)}
+.small{font-size:12px;color:var(--mut)}
+a{color:var(--goldtx)}
+</style>
+<div id="app" aria-live="polite"><p class="sec m">IQRA …</p></div>
+<nav class="tabs" id="tabs"></nav>
+
+<script>
+{
+/* ---------- data ---------- */
+const Q = [{"id":1,"name":"الفاتحة","tr":"Al-Fatihah","sv":"Öppningen","v":[["بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ","I GUDS, DEN NÅDERIKES, DEN BARMHÄRTIGES NAMN"],["ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ","Lov och pris tillkommer Gud, världarnas Herre"],["ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ","den Nåderike, den Barmhärtige"],["مَٰلِكِ يَوۡمِ ٱلدِّينِ","som allsmäktig råder över Domens dag"],["إِيَّاكَ نَعۡبُدُ وَإِيَّاكَ نَسۡتَعِينُ","Dig tillber vi; Dig anropar vi om hjälp"],["ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ","Led oss på den raka vägen"],["صِرَٰطَ ٱلَّذِينَ أَنۡعَمۡتَ عَلَيۡهِمۡ غَيۡرِ ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ وَلَا ٱلضَّآلِّينَ","den väg de vandrat som Du har välsignat med Dina gåvor; inte de som har drabbats av [Din] vrede och inte de som har gått vilse"]]},{"id":112,"name":"الإخلاص","tr":"Al-Ikhlas","sv":"Den Rena Tron","v":[["قُلۡ هُوَ ٱللَّهُ أَحَدٌ","SÄG: \"Han är Gud - En"],["ٱللَّهُ ٱلصَّمَدُ","Gud, den Evige, den av skapelsen Oberoende, av vilken alla beror"],["لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ","Han har inte avlat och inte blivit avlad"],["وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ","och ingen finns som kan liknas vid Honom"]]},{"id":113,"name":"الفلق","tr":"Al-Falaq","sv":"Gryningens Herre","v":[["قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ","SÄG: \"Jag söker skydd hos gryningens Herre"],["مِن شَرِّ مَا خَلَقَ","mot det onda i det som Han har skapat"],["وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ","mot det onda i nattens tätnande mörker"],["وَمِن شَرِّ ٱلنَّفَّـٰثَٰتِ فِي ٱلۡعُقَدِ","mot det onda från dem som blåser på knutar"],["وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ","och mot det onda i avunden från den som avundas"]]},{"id":114,"name":"الناس","tr":"An-Nas","sv":"Människornas Herre","v":[["قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ","SÄG: \"Jag söker skydd hos människornas Herre"],["مَلِكِ ٱلنَّاسِ","människornas Konung"],["إِلَٰهِ ٱلنَّاسِ","människornas Gud"],["مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ","mot det onda som den förrädiske frestaren"],["ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ","viskar i människornas hjärtan"],["مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ","[viskar] genom [onda] osynliga väsen och [deras likar bland] människorna"]]},{"id":108,"name":"الكوثر","tr":"Al-Kawthar","sv":"Det Goda I Överflöd","v":[["إِنَّآ أَعۡطَيۡنَٰكَ ٱلۡكَوۡثَرَ","VI HAR sannerligen gett dig det goda i överflöd"],["فَصَلِّ لِرَبِّكَ وَٱنۡحَرۡ","Be därför till din Herre och förrätta [ditt] offer"],["إِنَّ شَانِئَكَ هُوَ ٱلۡأَبۡتَرُ","Det är den som är full av hat mot dig, som är utestängd [från Guds nåd]"]]},{"id":103,"name":"العصر","tr":"Al-'Asr","sv":"Den Flyende Tiden","v":[["وَٱلۡعَصۡرِ","VID DEN flyende tiden"],["إِنَّ ٱلۡإِنسَٰنَ لَفِي خُسۡرٍ","Människan förbereder helt visst sin egen undergång"],["إِلَّا ٱلَّذِينَ ءَامَنُواْ وَعَمِلُواْ ٱلصَّـٰلِحَٰتِ وَتَوَاصَوۡاْ بِٱلۡحَقِّ وَتَوَاصَوۡاْ بِٱلصَّبۡرِ","utom de som tror och lever ett rättskaffens liv och råder varandra [att hålla fast vid] sanningen och råder varandra [att bära motgång med] tålamod"]]}];
+const SURA = Object.fromEntries(Q.map(s => [s.id, s]));
+
+const T = {
+ ar:{dir:'rtl',salam:'السلام عليكم',today:'لنكمل رحلتك اليوم',cont:'تابع من حيث توقفت',sura:'سورة',ayah:'الآية',of:'من',start:'ابدأ التدريب',goal:'هدف اليوم',min:'دقائق',acc:'متوسط الدقة',suras:'السور',done:'مكتملة',ayat:'آيات',home:'الرئيسية',train:'تدرّب',hifz:'الحفظ',stats:'تقدّمي',set:'الإعدادات',days:'يوماً',listenThen:'استمع ثم اقرأ',guided:'اقرأ مع الدليل',match:'طابق النغمة',press:'اضغط وابدأ القراءة',stop:'اضغط للإيقاف',listening:'أستمع إليك…',reciter:'القارئ',noRef:'لا يوجد صوت مرجعي لهذه الآية بعد',addRef:'أضف صوت القارئ',upload:'ارفع ملفاً صوتياً',recRef:'سجّل المرجع بصوت معلّمك',refOk:'تم حفظ المرجع',score:'النتيجة',well:'أحسنت',better:'أفضل من محاولتك السابقة',wbw:'كلمة بكلمة',tip:'نصيحة واحدة',higher:'ارفع نغمتك قليلاً في',lower:'اخفض نغمتك قليلاً في',steady:'حافظ على ثبات النغمة في',great:'ممتاز! النغمة قريبة جداً من القارئ',again:'حاول مجدداً',next:'الآية التالية',compare:'قارن بصوت القارئ',you:'أنت',ref:'القارئ',back:'رجوع',journey:'رحلتك',mastered:'آيات متقنة',memo:'وضع الحفظ',level:'المستوى',hidePct:'إخفاء',words:'من الكلمات',knew:'حفظتها',practice:'أحتاج تدريباً',reveal:'أظهر الآية',due:'مراجعة اليوم',noDue:'لا توجد مراجعات اليوم',streak:'أيام متتالية',best:'الأفضل',hours:'وقت التدريب',firstVsNow:'استمع إلى تقدّمك',firstDay:'المحاولة الأولى',latest:'الأخيرة',noRec:'لا توجد تسجيلات بعد',lang:'اللغة',dgoal:'الهدف اليومي',del:'حذف كل البيانات',delQ:'هل تريد حذف كل التقدّم والتسجيلات من هذا الجهاز؟',yes:'نعم، احذف',cancel:'إلغاء',deleted:'تم الحذف',privacy:'كل تسجيلاتك وتقدّمك محفوظة على هذا الجهاز فقط ولا تُرسل إلى أي خادم.',credits:'المصادر',micNo:'الميكروفون غير متاح هنا. يمكنك رفع تسجيل صوتي بدلاً من ذلك.',uploadMine:'ارفع تسجيلك',tooShort:'التسجيل قصير جداً أو هادئ جداً. حاول مرة أخرى.',welcome:'رتّل القرآن بصوتك وتعلّم النغمة آيةً بآية',begin:'ابدأ الآن',goalQ:'ما الذي تريد تحقيقه؟',g1:'تحسين التلاوة والنغمة',g1s:'اقرأ مثل قارئك المفضّل',g2:'الحفظ',g2s:'احفظ السور خطوة بخطوة مع المراجعة',perDay:'كم دقيقة يومياً؟',go:'متابعة',approx:'تقدير تقريبي لكل كلمة',freePractice:'تدريب حر: سجّل وشاهد منحنى صوتك. أضف صوتاً مرجعياً للحصول على نتيجة.',play:'تشغيل',stable:'ثبات النغمة',tr:'الترجمة'},
+ sv:{dir:'ltr',salam:'Assalamu alaikum',today:'Fortsätt din resa idag',cont:'Fortsätt där du slutade',sura:'Sura',ayah:'Vers',of:'av',start:'Börja träna',goal:'Dagens mål',min:'min',acc:'Snitt träffsäkerhet',suras:'Suror',done:'Klar',ayat:'verser',home:'Hem',train:'Träna',hifz:'Memorera',stats:'Framsteg',set:'Inställningar',days:'dagar',listenThen:'Lyssna, sen läs',guided:'Läs med guide',match:'Följ tonen',press:'Tryck och börja läsa',stop:'Tryck för att stoppa',listening:'Jag lyssnar…',reciter:'Läsare',noRef:'Ingen referensinspelning för den här versen än',addRef:'Lägg till läsarens röst',upload:'Ladda upp en ljudfil',recRef:'Spela in referens (t.ex. din lärare)',refOk:'Referensen är sparad',score:'Resultat',well:'Bra jobbat',better:'Bättre än förra försöket',wbw:'Ord för ord',tip:'Ett tips',higher:'Höj tonen lite i',lower:'Sänk tonen lite i',steady:'Håll tonen stadigare i',great:'Utmärkt! Tonen ligger nära läsaren',again:'Försök igen',next:'Nästa vers',compare:'Jämför med läsaren',you:'Du',ref:'Läsaren',back:'Tillbaka',journey:'Din resa',mastered:'behärskade verser',memo:'Memorering',level:'Nivå',hidePct:'Döljer',words:'av orden',knew:'Jag kunde den',practice:'Behöver öva',reveal:'Visa versen',due:'Dagens repetition',noDue:'Inget att repetera idag',streak:'dagar i rad',best:'Bäst',hours:'Träningstid',firstVsNow:'Lyssna på dina framsteg',firstDay:'Första försöket',latest:'Senaste',noRec:'Inga inspelningar än',lang:'Språk',dgoal:'Dagligt mål',del:'Radera all data',delQ:'Vill du radera alla framsteg och inspelningar från den här enheten?',yes:'Ja, radera',cancel:'Avbryt',deleted:'Raderat',privacy:'Alla dina inspelningar och framsteg sparas bara på den här enheten och skickas inte till någon server.',credits:'Källor',micNo:'Mikrofonen är inte tillgänglig här. Du kan ladda upp en inspelning i stället.',uploadMine:'Ladda upp din inspelning',tooShort:'Inspelningen var för kort eller för tyst. Försök igen.',welcome:'Recitera Koranen med din röst och lär dig tonen vers för vers',begin:'Börja nu',goalQ:'Vad vill du uppnå?',g1:'Bättre recitation och ton',g1s:'Läs som din favoritläsare',g2:'Memorering',g2s:'Lär dig suror steg för steg med repetition',perDay:'Hur många minuter per dag?',go:'Fortsätt',approx:'Ungefärlig bedömning per ord',freePractice:'Fri träning: spela in och se din tonkurva. Lägg till en referens för att få poäng.',play:'Spela',stable:'Tonstabilitet',tr:'Översättning'}
+};
+Object.assign(T.ar, {allSuras:'كل السور', search:'ابحث باسم السورة أو رقمها', trainThis:'تدرّب على الآية', tapVerse:'اضغط على أي آية لتتدرّب عليها', showTr:'أظهر الترجمة', hideTr:'أخفِ الترجمة', bookmark:'علامة مرجعية', bookmarks:'العلامات', goSura:'اذهب إلى سورة'});
+Object.assign(T.sv, {allSuras:'Alla suror', search:'Sök sura med namn eller nummer', trainThis:'Träna versen', tapVerse:'Tryck på en vers för att träna den', showTr:'Visa översättning', hideTr:'Dölj översättning', bookmark:'Bokmärke', bookmarks:'Bokmärken', goSura:'Gå till sura'});
+
+
+/* ---------- storage ---------- */
+const KEY = 'iqra.v1';
+const blank = () => ({lang:'ar', onboarded:false, goal:'tone', daily:10, cur:{s:1,v:1}, streak:{last:'',count:0,best:0}, secs:{}, verses:{}, hifz:{}});
+let S = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+let dbp = null;
+function db() {
+  if (!dbp) dbp = new Promise((res, rej) => {
+    try {
+      const r = indexedDB.open('iqra', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    } catch (e) { rej(e); }
+  });
+  return dbp;
+}
+async function idbGet(k) { try { const d = await db(); return await new Promise(r => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(undefined); }); } catch (e) { return mem[k]; } }
+async function idbSet(k, v) { mem[k] = v; try { const d = await db(); await new Promise(r => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = r; t.onerror = r; }); } catch (e) {} }
+async function idbClear() { for (const k in mem) delete mem[k]; try { const d = await db(); await new Promise(r => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').clear(); t.oncomplete = r; t.onerror = r; }); } catch (e) {} }
+const mem = {};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const t = k => T[S.lang][k] ?? k;
+const AR = n => S.lang === 'ar' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const dayStr = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const vk = (s, v) => s + ':' + v;
+const words = txt => txt.split(/\s+/).filter(Boolean);
+const bare = w => w.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '');
+function toast(msg) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.append(d); setTimeout(() => d.remove(), 2600); }
+const stars = n => '★'.repeat(n) + '<span style="opacity:.3">' + '★'.repeat(3 - n) + '</span>';
+const starsOf = sc => sc >= 85 ? 3 : sc >= 70 ? 2 : sc >= 50 ? 1 : 0;
+
+const I = {
+  mic:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  play:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  stop:'<svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  redo:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  head:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>',
+  fire:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 2-5 5-5 8 0 4 3 7 7 7z"/></svg>',
+  home:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+  book:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h4"/></svg>',
+  chart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  gear:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  bulb:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+  moon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+  up:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF7F6E" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
+};
+const LOGO = (s, bg = '#0F1B2D', st = '#E8B54A', fg = '#F7F2E8', mid = '#E8B54A') => `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><rect x="21" y="21" width="58" height="58" rx="9" fill="${bg}" stroke="${st}" stroke-width="5"/><rect x="21" y="21" width="58" height="58" rx="9" fill="${bg}" stroke="${st}" stroke-width="5" transform="rotate(45 50 50)"/><rect x="32.5" y="45" width="5" height="10" rx="2.5" fill="${fg}"/><rect x="41" y="38" width="5" height="24" rx="2.5" fill="${fg}"/><rect x="49.5" y="30" width="5" height="40" rx="2.5" fill="${mid}"/><rect x="58" y="38" width="5" height="24" rx="2.5" fill="${fg}"/><rect x="66.5" y="45" width="5" height="10" rx="2.5" fill="${fg}"/></svg>`;
+
+/* ---------- progress ---------- */
+function addTime(sec) {
+  const d = today();
+  S.secs[d] = (S.secs[d] || 0) + sec;
+  if (S.streak.last !== d) {
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    S.streak.count = S.streak.last === dayStr(y) ? S.streak.count + 1 : 1;
+    S.streak.last = d;
+    S.streak.best = Math.max(S.streak.best, S.streak.count);
+  }
+  save();
+}
+const streakNow = () => { const y = new Date(); y.setDate(y.getDate() - 1); return (S.streak.last === today() || S.streak.last === dayStr(y)) ? S.streak.count : 0; };
+const vstate = (s, v) => S.verses[vk(s, v)] || {best:0, last:null, tries:0};
+const suraStars = s => SURA[s].v.reduce((a, _, i) => a + starsOf(vstate(s, i + 1).best), 0);
+const mastered = () => Object.values(S.verses).filter(x => x.best >= 70).length;
+
+/* ---------- pitch analysis (YIN) ---------- */
+let lastRms = 0, gateOverride = null;
+function octFix(c) { const m = median(c); if (m == null) return c; return c.map(x => x == null ? null : x - m > 9 ? x - 12 : m - x > 9 ? x + 12 : x); }
+function yin(buf, sr) {
+  const n = buf.length, half = n >> 1;
+  let rms = 0; for (let i = 0; i < n; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / n); lastRms = rms; if (rms < (gateOverride ?? 0.012)) return -1;
+  const tMin = Math.floor(sr / 800), tMax = Math.min(half - 1, Math.floor(sr / 65));
+  const d = new Float32Array(tMax + 1);
+  for (let tau = 1; tau <= tMax; tau++) { let s = 0; for (let i = 0; i < half; i++) { const x = buf[i] - buf[i + tau]; s += x * x; } d[tau] = s; }
+  let run = 0; d[0] = 1;
+  for (let tau = 1; tau <= tMax; tau++) { run += d[tau]; d[tau] = run ? d[tau] * tau / run : 1; }
+  let tau = -1;
+  for (let i = tMin; i <= tMax; i++) { if (d[i] < 0.15) { while (i + 1 <= tMax && d[i + 1] < d[i]) i++; tau = i; break; } }
+  if (tau < 0) return -1;
+  const a = d[tau - 1] ?? d[tau], b = d[tau], c = d[tau + 1] ?? d[tau];
+  const den = a + c - 2 * b; const shift = den ? (a - c) / (2 * den) : 0;
+  return sr / (tau + shift);
+}
+const midi = f => 69 + 12 * Math.log2(f / 440);
+function median(a) { const b = a.filter(x => x != null).sort((x, y) => x - y); return b.length ? b[b.length >> 1] : null; }
+function smooth(arr) {
+  const out = arr.slice();
+  for (let i = 0; i < arr.length; i++) { const w = arr.slice(Math.max(0, i - 2), i + 3).filter(x => x != null); out[i] = arr[i] == null ? null : median(w); }
+  return out;
+}
+function decimate(curve, hopMs) { // to ~20 ms per point
+  const step = Math.max(1, Math.round(20 / hopMs)); const out = [];
+  for (let i = 0; i < curve.length; i += step) out.push(median(curve.slice(i, i + step)));
+  return out;
+}
+async function decodeMono(blob) {
+  const ab = await blob.arrayBuffer();
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  let buf; try { buf = await ctx.decodeAudioData(ab); } finally { ctx.close && ctx.close(); }
+  const sr = buf.sampleRate, ch = buf.numberOfChannels, len = buf.length;
+  const mono = new Float32Array(len);
+  for (let c = 0; c < ch; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) mono[i] += d[i] / ch; }
+  return {mono, sr};
+}
+function curveOf(mono, sr) {
+  const win = 2048, hop = Math.round(sr * 0.01); const curve = [];
+  const g0 = gateOverride; gateOverride = null;
+  for (let i = 0; i + win < mono.length; i += hop) { const f = yin(mono.subarray(i, i + win), sr); curve.push(f > 0 ? midi(f) : null); }
+  gateOverride = g0;
+  return octFix(decimate(smooth(curve), 10));
+}
+async function analyzeBlob(blob) { const {mono, sr} = await decodeMono(blob); return trim(curveOf(mono, sr)); }
+function wavOf(mono, sr, a, b) {
+  const step = sr > 24000 ? 2 : 1, rate = Math.round(sr / step), n = Math.floor((b - a) / step);
+  const buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, str) => [...str].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, mono[a + i * step])); v.setInt16(44 + i * 2, x * 32767, true); }
+  return new Blob([buf], {type: 'audio/wav'});
+}
+/* split a whole-sura recording into n verses at the n-1 longest pauses */
+function splitPauses(curve, n) {
+  let a = 0, b = curve.length; while (a < b && curve[a] == null) a++; while (b > a && curve[b - 1] == null) b--;
+  const gaps = []; let i = a;
+  while (i < b) { if (curve[i] == null) { let j = i; while (j < b && curve[j] == null) j++; gaps.push({s: i, e: j, len: j - i}); i = j; } else i++; }
+  if (gaps.length < n - 1) return null;
+  const cut = gaps.slice().sort((x, y) => y.len - x.len).slice(0, n - 1).sort((x, y) => x.s - y.s);
+  const segs = []; let st = a;
+  cut.forEach(g => { segs.push([st, g.s]); st = g.e; }); segs.push([st, b]);
+  return {segs, minGap: n > 1 ? Math.min(...cut.map(g => g.len)) : 0};
+}
+async function splitSura(id, file) {
+  const su = SURA[id], n = su.v.length;
+  const {mono, sr} = await decodeMono(file);
+  const curve = curveOf(mono, sr), r = splitPauses(curve, n);
+  if (!r) return {ok: false, found: curve.filter((x, i) => x == null && curve[i - 1] != null).length};
+  const pad = 0.12;
+  for (let k = 0; k < n; k++) {
+    const [x, y] = r.segs[k], c = trim(curve.slice(x, y));
+    const sa = Math.max(0, Math.floor((x * 0.02 - pad) * sr)), sb = Math.min(mono.length, Math.ceil((y * 0.02 + pad) * sr));
+    await idbSet('ref:' + vk(id, k + 1), {curve: c, blob: wavOf(mono, sr, sa, sb)});
+  }
+  return {ok: true, n, weak: r.minGap < 10};
+}
+function trim(c) { let a = 0, b = c.length; while (a < b && c[a] == null) a++; while (b > a && c[b - 1] == null) b--; return c.slice(a, b); }
+const voiced = c => c.filter(x => x != null).length;
+
+/* ---------- comparison (key-shift + DTW) ---------- */
+function fillGaps(c) { const o = c.slice(); let last = null; for (let i = 0; i < o.length; i++) { if (o[i] == null) o[i] = last; else last = o[i]; } let nxt = null; for (let i = o.length - 1; i >= 0; i--) { if (o[i] == null) o[i] = nxt; else nxt = o[i]; } return o; }
+function resample(c, n) { const o = []; for (let i = 0; i < n; i++) { const x = i * (c.length - 1) / (n - 1), a = Math.floor(x), b = Math.min(c.length - 1, a + 1); o.push(c[a] + (c[b] - c[a]) * (x - a)); } return o; }
+function compare(ref, att, verseWords) {
+  const N = 160;
+  const r = resample(fillGaps(ref), N), a0 = resample(fillGaps(att), N);
+  const shift = median(a0) - median(r);
+  const a = a0.map(x => x - shift);
+  const band = Math.round(N * 0.12), INF = 1e9;
+  const D = Array.from({length: N + 1}, () => new Float64Array(N + 1).fill(INF)); D[0][0] = 0;
+  for (let i = 1; i <= N; i++) for (let j = Math.max(1, i - band); j <= Math.min(N, i + band); j++) {
+    const c = Math.abs(r[i - 1] - a[j - 1]); D[i][j] = c + Math.min(D[i - 1][j], D[i][j - 1], D[i - 1][j - 1]);
+  }
+  const dev = new Array(N).fill(0), cnt = new Array(N).fill(0);
+  let i = N, j = N;
+  while (i > 0 && j > 0) { dev[i - 1] += a[j - 1] - r[i - 1]; cnt[i - 1]++; const m = Math.min(D[i - 1][j - 1], D[i - 1][j], D[i][j - 1]); if (m === D[i - 1][j - 1]) { i--; j--; } else if (m === D[i - 1][j]) i--; else j--; }
+  const d = dev.map((x, k) => cnt[k] ? x / cnt[k] : 0);
+  const pts = d.map(x => Math.max(0, Math.min(1, 1 - (Math.abs(x) - 0.4) / 1.6)));
+  const score = Math.round(100 * pts.reduce((s, x) => s + x, 0) / N);
+  const lens = verseWords.map(w => bare(w).length || 1), tot = lens.reduce((s, x) => s + x, 0);
+  let acc = 0;
+  const per = lens.map(L => { const a1 = Math.floor(acc / tot * N), b1 = Math.max(a1 + 1, Math.floor((acc + L) / tot * N)); acc += L;
+    const seg = pts.slice(a1, b1), sd = d.slice(a1, b1);
+    return {score: Math.round(100 * seg.reduce((s, x) => s + x, 0) / seg.length), bias: sd.reduce((s, x) => s + x, 0) / sd.length}; });
+  return {score, per, ref: r, att: a, shift};
+}
+
+/* ---------- live recorder ---------- */
+let rec = null;
+async function startRec(onFrame) {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error('nomic');
+  const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: true}});
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = 2048; src.connect(an);
+  const buf = new Float32Array(2048), curve = [];
+  gateOverride = S.gate || null;
+  let mr = null, chunks = [];
+  try { mr = new MediaRecorder(stream); mr.ondataavailable = e => e.data.size && chunks.push(e.data); mr.start(); } catch (e) {}
+  const t0 = performance.now(); let lastT = t0, raf;
+  const loop = () => {
+    raf = requestAnimationFrame(loop);
+    const now = performance.now(); if (now - lastT < 20) return; lastT = now;
+    an.getFloatTimeDomainData(buf); const f = yin(buf, ctx.sampleRate);
+    curve.push(f > 0 ? midi(f) : null); onFrame && onFrame(curve, (now - t0) / 1000);
+  };
+  loop();
+  rec = {stop: () => new Promise(res => {
+    cancelAnimationFrame(raf);
+    const done = () => { stream.getTracks().forEach(x => x.stop()); ctx.close && ctx.close(); const sec = (performance.now() - t0) / 1000; rec = null;
+      res({curve: trim(octFix(smooth(curve))), blob: chunks.length ? new Blob(chunks, {type: chunks[0].type}) : null, sec}); };
+    if (mr && mr.state !== 'inactive') { mr.onstop = done; mr.stop(); } else done();
+  })};
+  return rec;
+}
+
+/* ---------- chart ---------- */
+function drawChart(cv, ref, att, shift) {
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  const all = [...(ref || []), ...(att || []).map(x => x == null ? null : x - (shift || 0))].filter(x => x != null);
+  let lo = all.length ? Math.min(...all) - 2 : 50, hi = all.length ? Math.max(...all) + 2 : 62; if (hi - lo < 8) { const m = (hi + lo) / 2; lo = m - 4; hi = m + 4; }
+  const y = v => H - 10 - (H - 20) * (v - lo) / (hi - lo);
+  g.strokeStyle = '#22344F'; g.lineWidth = 1; for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(0, H * k / 4); g.lineTo(W, H * k / 4); g.stroke(); }
+  const n = Math.max(ref?.length || 0, 1);
+  const x = (i, len) => W - 6 - (W - 12) * i / Math.max(1, (len || n) - 1);
+  if (ref && ref.length) {
+    const f = fillGaps(ref);
+    g.beginPath(); f.forEach((v, i) => g.lineTo(x(i, f.length), y(v + 1))); for (let i = f.length - 1; i >= 0; i--) g.lineTo(x(i, f.length), y(f[i] - 1));
+    g.closePath(); g.fillStyle = 'rgba(232,181,74,.16)'; g.fill();
+    g.beginPath(); f.forEach((v, i) => g.lineTo(x(i, f.length), y(v))); g.setLineDash([5, 5]); g.strokeStyle = 'rgba(232,181,74,.7)'; g.lineWidth = 2; g.stroke(); g.setLineDash([]);
+  }
+  if (att && att.length) {
+    const len = ref && ref.length ? Math.max(ref.length, att.length) : Math.max(att.length, 60);
+    const rf = ref && ref.length ? resample(fillGaps(ref), len) : null;
+    g.lineWidth = 4; g.lineCap = 'round';
+    for (let i = 1; i < att.length; i++) {
+      if (att[i] == null || att[i - 1] == null) continue;
+      const v0 = att[i - 1] - (shift || 0), v1 = att[i] - (shift || 0);
+      let col = '#F7F2E8';
+      if (rf) { const e = Math.abs(v1 - rf[Math.min(i, rf.length - 1)]); col = e < 1 ? '#4FC79A' : e < 2.2 ? '#F2C46B' : '#FF7F6E'; }
+      g.strokeStyle = col; g.beginPath(); g.moveTo(x(i - 1, len), y(v0)); g.lineTo(x(i, len), y(v1)); g.stroke();
+    }
+  }
+}
+
+
+/* ---------- khatm (full Quran reading plan) ---------- */
+const KT = {
+ ar:{kh:'الختمة',khT:'ختمة رمضان',khSub:'اقرأ القرآن كاملاً في الأيام التي تختارها',days:'عدد الأيام',startD:'تاريخ البدء',create:'ابدأ الخطة',perDay:'صفحة يومياً تقريباً',perPrayer:'صفحات بعد كل صلاة',day:'اليوم',pagesRead:'صفحة مقروءة',todayRead:'قراءة اليوم',left:'متبقٍ',ahead:'أنت متقدّم على الخطة',behind:'لا بأس — وزّعنا الصفحات المتبقية على الأيام القادمة',done:'تمّت الختمة! بارك الله فيك',juz:'الأجزاء',juz1:'الجزء',finish:'الانتهاء المتوقع',share:'شارك تقدّمك',read:'اقرأ',page:'صفحة',pages:'صفحة',markNext:'قرأتها — التالية',prev:'السابقة',next:'التالية',reset:'إلغاء الخطة',resetQ:'هل تريد إلغاء خطة الختمة؟ سيُحذف تقدّم الختمة فقط.',loading:'جارٍ تحميل المصحف…',loadErr:'تعذّر تحميل نص القرآن.',custom:'أخرى',saveImg:'اضغط مطولاً على الصورة لحفظها',prayers:['الفجر','الظهر','العصر','المغرب','العشاء'],cardDay:'اليوم',cardOf:'من',cardRead:'من القرآن',ofQuran:'من القرآن',notStarted:'تبدأ الخطة في',jump:'اذهب إلى الصفحة'},
+ sv:{kh:'Khatm',khT:'Ramadan-khatm',khSub:'Läs hela Koranen på det antal dagar du väljer',days:'Antal dagar',startD:'Startdatum',create:'Starta planen',perDay:'sidor per dag ungefär',perPrayer:'sidor efter varje bön',day:'Dag',pagesRead:'sidor lästa',todayRead:'Dagens läsning',left:'kvar',ahead:'Du ligger före planen',behind:'Ingen fara – vi har fördelat de sidor som är kvar på de kommande dagarna',done:'Khatm klar! Må Gud välsigna dig',juz:'Juz',juz1:'Juz',finish:'Beräknat klart',share:'Dela dina framsteg',read:'Läs',page:'Sida',pages:'sidor',markNext:'Läst – nästa',prev:'Föregående',next:'Nästa',reset:'Avsluta planen',resetQ:'Vill du avsluta khatm-planen? Bara khatm-framstegen raderas.',loading:'Laddar Koranen…',loadErr:'Kunde inte ladda Koranens text.',custom:'Annat',saveImg:'Håll fingret på bilden för att spara den',prayers:['Fajr','Dhuhr','Asr','Maghrib','Isha'],cardDay:'Dag',cardOf:'av',cardRead:'av Koranen',ofQuran:'av Koranen',notStarted:'Planen startar',jump:'Gå till sida'}
+};
+const k = key => KT[S.lang][key];
+const NP = 604;
+let FULL = null, fullP = null;
+function loadFull() {
+  if (!fullP) fullP = fetch('quran-full.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+    const ref = []; d.s.forEach((s, i) => { for (let a = 1; a <= s[2]; a++) ref.push([i + 1, a]); });
+    FULL = {...d, ref}; return FULL; });
+  return fullP;
+}
+let TRN = {}, trP = {};
+function loadTr(lang) {
+  if (lang === 'ar') return Promise.resolve(null);
+  if (!trP[lang]) trP[lang] = fetch('quran-' + lang + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => (TRN[lang] = d)).catch(() => null);
+  return trP[lang];
+}
+const same = (a, b) => a.toLowerCase().replace(/[^a-zåäö]/g, '') === (b || '').toLowerCase().replace(/[^a-zåäö]/g, '');
+const suraStart = id => { let i = 0; for (let k = 0; k < id - 1; k++) i += FULL.s[k][2]; return i; };
+async function ensureSura(id) {
+  await loadFull();
+  const tl = S.lang === 'ar' ? null : await loadTr(S.lang);
+  const st = suraStart(id), n = FULL.s[id - 1][2];
+  const ex = SURA[id];
+  const tr = i => tl ? tl.t[st + i] : (ex ? ex.v[i][1] : '');
+  SURA[id] = {id, name: FULL.s[id - 1][0], tr: FULL.s[id - 1][1], sv: tl ? tl.n[id - 1] : (ex ? ex.sv : ''), v: [...Array(n)].map((_, i) => [FULL.t[st + i], tr(i)]), full: true, lang: S.lang};
+  return SURA[id];
+}
+const readSet = () => { const r = S.khatm?.read || ''; return r.padEnd(NP, '0'); };
+const nRead = () => [...readSet()].filter(c => c === '1').length;
+function dayDiff(a, b) { const pa = a.split('-').map(Number), pb = b.split('-').map(Number); return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 864e5); }
+function khatmStatus() {
+  const K = S.khatm, rs = readSet(), read = nRead(), dayIdx = dayDiff(K.start, today()) + 1;
+  const daysLeft = Math.max(1, K.days - Math.max(1, dayIdx) + 1), remaining = NP - read;
+  const readToday = (K.log && K.log[today()]) || 0;
+  const target = Math.ceil((remaining + readToday) / daysLeft);
+  const expected = Math.min(NP, Math.round(NP * Math.max(0, dayIdx - 1) / K.days));
+  const first = rs.indexOf('0') + 1 || NP;
+  return {read, dayIdx, daysLeft, remaining, target, readToday, todayLeft: Math.max(0, target - readToday), ahead: read >= expected, first};
+}
+function markRead(p) {
+  S.khatm.ds = S.khatm.ds || {}; if (!S.khatm.ds[today()]) S.khatm.ds[today()] = readSet().indexOf('0') + 1 || NP;
+  const rs = readSet().split(''); if (rs[p - 1] === '1') return; rs[p - 1] = '1';
+  S.khatm.read = rs.join(''); S.khatm.log = S.khatm.log || {}; S.khatm.log[today()] = (S.khatm.log[today()] || 0) + 1; addTime(90);
+}
+function ring(pct, size = 150, stroke = 10, col = '#E8B54A', bg = '#22344F', label = '') {
+  const r = size / 2 - stroke, c = 2 * Math.PI * r;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${Math.round(pct)}%"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${bg}" stroke-width="${stroke}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${col}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c * pct / 100} ${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/><text x="${size / 2}" y="${size / 2 + size * 0.07}" text-anchor="middle" font-family="Readex Pro" font-size="${size * 0.2}" font-weight="600" fill="currentColor">${label}</text></svg>`;
+}
+
+function vKhatm() {
+  tabs('khatm');
+  const pct = S.lang === 'ar' ? '٪' : '%';
+  if (!S.khatm) {
+    const sel = S._kd || 25;
+    app.innerHTML = `<div style="background:var(--night);color:#F7F2E8;border-radius:0 0 34px 34px;padding:26px 18px 28px;text-align:center">${LOGO(64)}<h1 style="margin-top:10px">${k('khT')}</h1><p style="color:#C9D2DE;margin:6px 0 0">${k('khSub')}</p></div>
+     <div class="sec"><h2>${k('days')}</h2><div role="radiogroup" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px">${[20, 25, 30].map(d => `<button class="opt" style="justify-content:center" role="radio" aria-checked="${sel === d}" data-d="${d}"><b>${AR(d)}</b></button>`).join('')}<input id="cd" type="number" min="3" max="365" inputmode="numeric" aria-label="${k('custom')}" placeholder="${k('custom')}" value="${[20, 25, 30].includes(sel) ? '' : sel}" style="min-height:52px;border-radius:18px;border:1px solid var(--line);background:var(--card);text-align:center;font-size:16px"></div></div>
+     <div class="sec"><div class="card grid2" style="text-align:center"><div><div style="font-size:30px;font-weight:600">${AR(Math.ceil(NP / sel))}</div><div class="small">${k('perDay')}</div></div><div><div style="font-size:30px;font-weight:600">${AR(Math.ceil(NP / sel / 5))}</div><div class="small">${k('perPrayer')}</div></div></div></div>
+     <div class="sec"><label for="sd"><h2>${k('startD')}</h2></label><input id="sd" type="date" value="${S._ks || (ramInfo().soon && ramInfo().soon <= 60 ? ramInfo().start : today())}" style="width:100%;min-height:52px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0 14px;margin-top:8px;font-size:16px"></div>
+     <div class="sec" style="margin-top:22px"><button class="btn gold" id="mk">${k('create')}</button></div>`;
+    app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { S._kd = +b.dataset.d; S._ks = $('#sd').value; vKhatm(); });
+    $('#cd').onchange = e => { const v = Math.max(3, Math.min(365, +e.target.value || 25)); S._kd = v; S._ks = $('#sd').value; vKhatm(); };
+    $('#mk').onclick = () => { S.khatm = {days: S._kd || 25, start: $('#sd').value || today(), read: '', log: {}}; delete S._kd; delete S._ks; save(); vKhatm(); };
+    return;
+  }
+  const K = S.khatm, st = khatmStatus(), P = 100 * st.read / NP;
+  if (st.dayIdx < 1) {
+    app.innerHTML = `<div class="sec" style="margin-top:30px;text-align:center"><h1>${k('khT')}</h1><p class="m">${k('notStarted')} ${esc(K.start)}</p><button class="btn ghost" id="rs" style="margin-top:20px">${k('reset')}</button></div>`;
+    $('#rs').onclick = resetKhatm; return;
+  }
+  // today's portion starts where the reader was at the start of the day, split over the five prayers
+  K.ds = K.ds || {}; if (!K.ds[today()]) { K.ds[today()] = st.first; save(); }
+  const ds = K.ds[today()], de = Math.min(NP, ds + st.target - 1), tot = de - ds + 1, chunks = [];
+  for (let i = 0; i < 5; i++) { const a = ds + Math.floor(i * tot / 5), b = ds + Math.floor((i + 1) * tot / 5) - 1; if (b >= a) chunks.push([a, b]); }
+  const rs = readSet();
+  const juzCells = FULL ? FULL.j.map((startIdx, j) => {
+    const endIdx = j < 29 ? FULL.j[j + 1] - 1 : FULL.t.length - 1;
+    const pa = pageOf(startIdx), pb = pageOf(endIdx); let c = 0; for (let x = pa; x <= pb; x++) if (rs[x - 1] === '1') c++;
+    const f = c / (pb - pa + 1);
+    return `<div title="${k('juz')} ${j + 1}" style="aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:600;background:${f >= 1 ? 'var(--gold)' : f > 0 ? 'color-mix(in srgb,var(--gold) ' + Math.round(25 + f * 50) + '%,var(--soft))' : 'var(--soft)'};color:${f >= 1 ? '#0F1B2D' : 'var(--ink)'}">${AR(j + 1)}</div>`; }).join('') : '';
+  const pace = st.read / Math.max(1, st.dayIdx), finishIn = pace ? Math.ceil(st.remaining / pace) : null;
+  const fin = new Date(); if (finishIn != null) fin.setDate(fin.getDate() + Math.max(0, finishIn - (st.readToday ? 1 : 0)));
+  app.innerHTML = `<div style="background:var(--night);color:#F7F2E8;border-radius:0 0 34px 34px;padding:18px 18px 24px">
+    <div class="row sp"><span style="color:var(--gold);font-size:14px">${k('khT')}</span><span class="small" style="color:#A9B4C4">${k('day')} ${AR(Math.min(st.dayIdx, K.days))} ${t('of')} ${AR(K.days)}</span></div>
+    <div class="row" style="gap:18px;margin-top:10px">${ring(P, 132, 10, '#E8B54A', '#22344F', AR(Math.floor(P)) + pct)}<div><div style="font-size:30px;font-weight:600">${AR(st.read)} / ${AR(NP)}</div><div style="color:#A9B4C4;font-size:14px">${k('pagesRead')}</div>
+    <div style="font-size:14px;margin-top:8px;color:${st.ahead ? '#5FD3A5' : '#F2C46B'}">${st.read >= NP ? k('done') : st.dayIdx > K.days ? x('khOver') : st.ahead ? k('ahead') : k('behind')}</div></div></div></div>
+   ${st.read < NP && st.dayIdx > K.days ? `<div class="sec"><div class="card" style="background:var(--tip);border:0"><b>${x('khExt')}</b><div class="grid2" style="margin-top:10px">${[7, 14].map(n => `<button class="btn ghost" data-ext="${n}">+${AR(n)} ${t('days')}</button>`).join('')}</div></div></div>` : ''}
+   ${st.read < NP ? `<div class="sec row sp"><h2>${k('todayRead')}</h2><span class="small">${AR(st.readToday)} / ${AR(st.target)} ${k('pages')}</span></div>
+   <div class="sec"><div class="bar" style="height:8px"><i style="width:${Math.min(100, 100 * st.readToday / Math.max(1, st.target))}%"></i></div></div>
+   <div class="sec"><div class="card list" style="padding:0;overflow:hidden">${chunks.map(([a, b], i) => { let done = true; for (let x = a; x <= b; x++) if (rs[x - 1] !== '1') done = false;
+     return `<a href="#read-${a}"><span class="num" style="${done ? 'background:var(--gold);color:#0F1B2D' : ''}">${done ? '✓' : AR(i + 1)}</span><span style="flex:1"><b>${k('prayers')[i]}</b><span class="small" style="display:block">${k('page')} ${AR(a)}${b > a ? '–' + AR(b) : ''}</span></span><span class="small">${k('read')}</span></a>`; }).join('')}</div></div>` : ''}
+   <div class="sec grid2"><a class="btn gold" href="#read-${st.first}" style="text-decoration:none">${I.book}${k('read')}</a><button class="btn ghost" id="sh">${k('share')}</button></div>
+   <div class="sec"><div class="card"><div class="row sp"><b>${k('juz')}</b>${finishIn != null && st.read < NP ? `<span class="small">${k('finish')}: ${fin.toLocaleDateString(S.lang === 'en' ? 'en-GB' : S.lang, {day: 'numeric', month: 'short'})}</span>` : ''}</div>
+    <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px" id="jz">${juzCells || `<span class="small">${k('loading')}</span>`}</div></div></div>
+   <div class="sec" style="text-align:center"><button class="small" id="rs" style="text-decoration:underline;min-height:44px">${k('reset')}</button></div>`;
+  $('#sh').onclick = () => shareCard(st, K);
+  app.querySelectorAll('[data-ext]').forEach(b => b.onclick = () => { S.khatm.days = st.dayIdx - 1 + +b.dataset.ext; save(); vKhatm(); });
+  $('#rs').onclick = resetKhatm;
+  if (!FULL) loadFull().then(() => { if (location.hash === '#khatm') vKhatm(); }).catch(() => {});
+}
+function pageOf(idx) { const p = FULL.p; let lo = 0, hi = p.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (p[m] <= idx) lo = m; else hi = m - 1; } return lo + 1; }
+function resetKhatm() {
+  const d = document.createElement('div'); d.className = 'sheet';
+  d.innerHTML = `<div role="dialog" aria-modal="true"><h2>${k('reset')}</h2><p>${k('resetQ')}</p><div class="grid2"><button class="btn ghost" id="no">${t('cancel')}</button><button class="btn" id="ys" style="background:var(--miss);color:#fff">${t('yes')}</button></div></div>`;
+  document.body.append(d); d.querySelector('#no').onclick = () => d.remove();
+  d.querySelector('#ys').onclick = () => { delete S.khatm; save(); d.remove(); vKhatm(); };
+}
+
+const BASM = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
+async function vRead(p) {
+  tabs('khatm');
+  p = Math.max(1, Math.min(NP, p || 1));
+  if (!FULL) { app.innerHTML = `<p class="sec m" style="margin-top:40px;text-align:center">${k('loading')}</p>`; try { await loadFull(); } catch (e) { app.innerHTML = `<p class="sec m" style="margin-top:40px">${k('loadErr')}</p>`; return; } if (location.hash !== '#read-' + p) return; }
+  const showTr = S.lang !== 'ar' && S.showTr !== false;
+  const tl = showTr ? await loadTr(S.lang) : null;
+  if (location.hash !== '#read-' + p) return;
+  S.lastPage = p; save();
+  const a = FULL.p[p - 1], b = p < NP ? FULL.p[p] - 1 : FULL.t.length - 1;
+  const D = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  let html = '', juz = 1; for (let j = 0; j < 30; j++) if (FULL.j[j] <= a) juz = j + 1;
+  for (let i = a; i <= b; i++) {
+    const [s, v] = FULL.ref[i];
+    if (v === 1) { html += `<div style="text-align:center;margin:18px 0 8px;padding:8px;border-radius:14px;background:var(--soft)"><div class="q" style="font-size:calc(24px * var(--qs,1))">سُورَةُ ${FULL.s[s - 1][0]}</div></div>`; if (s !== 1 && s !== 9) html += `<p class="q" style="text-align:center;font-size:calc(24px * var(--qs,1));margin:4px 0">${BASM}</p>`; }
+    const vs = `<button class="rv" data-s="${s}" data-v="${v}" aria-label="${t('trainThis')} ${s}:${v}">${FULL.t[i]} <span style="color:var(--goldtx);font-size:.8em">﴿${D(v)}﴾</span></button>`;
+    html += tl ? `<div style="margin:6px 0 14px">${vs}<div dir="${S.lang === 'ar' ? 'rtl' : 'ltr'}" style="font-family:'Readex Pro',sans-serif;font-size:15px;line-height:1.5;color:var(--mut);text-align:start">${esc(tl.t[i])}</div></div>` : vs + ' ';
+  }
+  const isRead = readSet()[p - 1] === '1', bm = (S.bm || []).includes(p);
+  const firstPage = id => pageOf(suraStart(id)) ;
+  app.innerHTML = `<div class="top"><a class="ib" href="#khatm" aria-label="${t('back')}" style="color:inherit">${I.back}</a><div style="text-align:center"><b>${k('page')} ${AR(p)}</b><div class="small">${k('juz1')} ${AR(juz)} · ${FULL.s[FULL.ref[a][0] - 1][0]}</div></div>
+    <button class="ib" id="bm" aria-pressed="${bm}" aria-label="${t('bookmark')}" style="${bm ? 'background:var(--gold);color:#0F1B2D;border:0' : ''}"><svg width="20" height="20" viewBox="0 0 24 24" fill="${bm ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div>
+   <div class="sec row sp small"><span>${isRead ? '✓ ' + k('pagesRead') : AR(Math.round(100 * nRead() / NP)) + (S.lang === 'ar' ? '٪ ' : '% ') + k('ofQuran')}</span>${S.lang !== 'ar' ? `<button id="trt" class="small" style="text-decoration:underline;min-height:36px">${showTr ? t('hideTr') : t('showTr')}</button>` : ''}</div>
+   <div class="sec"><div class="card q" dir="rtl" style="font-size:calc(27px * var(--qs,1));line-height:2.25;text-align:${tl ? 'right' : 'justify'};padding:18px 16px">${html}</div><p class="small" style="text-align:center;margin:8px 0 0">${t('tapVerse')}</p></div>
+   <div class="sec" style="display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px">
+    <a class="btn ghost" href="#read-${Math.min(NP, p + 1)}" style="text-decoration:none;color:inherit" aria-label="${k('next')}">${S.lang === 'ar' ? I.back : I.back.replace('M15 6l-6 6 6 6', 'M9 6l6 6-6 6')}</a>
+    <button class="btn gold" id="mn">${S.khatm ? k('markNext') : k('next')}</button>
+    <a class="btn ghost" href="#read-${Math.max(1, p - 1)}" style="text-decoration:none;color:inherit" aria-label="${k('prev')}">${S.lang === 'ar' ? I.back.replace('M15 6l-6 6 6 6', 'M9 6l6 6-6 6') : I.back}</a></div>
+   <div class="sec grid2"><label class="small" style="display:grid;gap:4px">${k('jump')}<input id="jp" type="number" min="1" max="604" value="${p}" inputmode="numeric" style="min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-align:center;font-size:16px"></label>
+    <label class="small" style="display:grid;gap:4px">${t('goSura')}<select id="js" style="min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px;padding:0 8px">${FULL.s.map((x, i) => `<option value="${i + 1}" ${FULL.ref[a][0] === i + 1 ? 'selected' : ''}>${AR(i + 1)}. ${x[0]}</option>`).join('')}</select></label></div>
+   ${(S.bm || []).length ? `<div class="sec"><b class="small">${t('bookmarks')}</b><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:6px">${S.bm.slice().sort((x, y) => x - y).map(q => `<a class="pill" href="#read-${q}" style="text-decoration:none;color:inherit">${k('page')} ${AR(q)}</a>`).join('')}</div></div>` : ''}`;
+  $('#mn').onclick = () => { if (S.khatm) { markRead(p); save(); } location.hash = p === NP ? '#khatm' : '#read-' + (p + 1); };
+  $('#jp').onchange = e => { location.hash = '#read-' + Math.max(1, Math.min(NP, +e.target.value || 1)); };
+  $('#js').onchange = e => { location.hash = '#read-' + firstPage(+e.target.value); };
+  $('#bm').onclick = () => { S.bm = S.bm || []; S.bm = S.bm.includes(p) ? S.bm.filter(x => x !== p) : [...S.bm, p]; save(); vRead(p); };
+  if ($('#trt')) $('#trt').onclick = () => { S.showTr = !showTr; save(); vRead(p); };
+  app.querySelectorAll('.rv').forEach(el => el.onclick = () => { S.cur = {s: +el.dataset.s, v: +el.dataset.v}; save(); location.hash = '#train'; });
+}
+
+async function shareCard(st, K) {
+  await (document.fonts?.ready || Promise.resolve());
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const g = c.getContext('2d');
+  g.fillStyle = '#0F1B2D'; g.fillRect(0, 0, 1080, 1920);
+  g.strokeStyle = 'rgba(232,181,74,.08)'; g.lineWidth = 3;
+  for (const rot of [0, Math.PI / 4]) { g.save(); g.translate(540, 760); g.rotate(rot); g.strokeRect(-520, -520, 1040, 1040); g.restore(); }
+  const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(LOGO(160).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+  await new Promise(r => { img.onload = r; img.onerror = r; });
+  try { g.drawImage(img, 460, 150, 160, 160); } catch (e) {}
+  g.textAlign = 'center'; g.fillStyle = '#F7F2E8';
+  g.font = '600 64px "Readex Pro", sans-serif'; g.fillText('IQRA', 540, 400);
+  g.fillStyle = '#E8B54A'; g.font = '600 72px "Readex Pro", sans-serif'; g.fillText(k('khT'), 540, 560);
+  const pc = st.read / NP;
+  g.lineWidth = 40; g.strokeStyle = '#22344F'; g.beginPath(); g.arc(540, 960, 260, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = '#E8B54A'; g.lineCap = 'round'; g.beginPath(); g.arc(540, 960, 260, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.005, pc)); g.stroke();
+  g.fillStyle = '#F7F2E8'; g.font = '600 150px "Readex Pro", sans-serif'; g.fillText(AR(Math.floor(pc * 100)) + (S.lang === 'ar' ? '٪' : '%'), 540, 1010);
+  g.font = '400 46px "Readex Pro", sans-serif'; g.fillStyle = '#C9D2DE'; g.fillText(k('cardRead'), 540, 1080);
+  g.fillStyle = '#F7F2E8'; g.font = '600 76px "Readex Pro", sans-serif'; g.fillText(`${k('cardDay')} ${AR(Math.min(st.dayIdx, K.days))} ${k('cardOf')} ${AR(K.days)}`, 540, 1380);
+  g.font = '400 48px "Readex Pro", sans-serif'; g.fillStyle = '#C9D2DE'; g.fillText(`${AR(st.read)} / ${AR(NP)} ${k('pages')}`, 540, 1460);
+  g.fillStyle = '#E8B54A'; g.font = '400 64px "Amiri Quran", serif'; g.fillText('اقْرَأْ', 540, 1720);
+  return shareBlob(await new Promise(r => c.toBlob(r, 'image/png')), 'iqra-khatm.png');
+}
+async function shareBlob(blob, name) {
+  const file = new File([blob], name, {type: 'image/png'});
+  try { if (window.IQRA_NATIVE) { await window.IQRA_NATIVE.shareImage(blob); return; } } catch (e) {}
+  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: 'IQRA'}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { const dl = window.claude ? await window.claude.use('downloads') : null; if (dl) { await dl.save({filename: name, data: blob}); return; } } catch (e) {}
+  const url = URL.createObjectURL(blob), d = document.createElement('div'); d.className = 'sheet';
+  d.innerHTML = `<div role="dialog" aria-modal="true" style="text-align:center"><img src="${url}" alt="IQRA" style="width:min(70%,300px);border-radius:18px"><p class="m">${k('saveImg')}</p><a class="btn gold" href="${url}" download="${name}" style="text-decoration:none">${k('share')}</a><button class="btn" id="cl" style="margin-top:8px">${t('cancel')}</button></div>`;
+  document.body.append(d); d.querySelector('#cl').onclick = () => d.remove(); d.onclick = e => { if (e.target === d) d.remove(); };
+}
+async function cardBase() {
+  await (document.fonts?.ready || Promise.resolve());
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const g = c.getContext('2d');
+  g.fillStyle = '#0F1B2D'; g.fillRect(0, 0, 1080, 1920);
+  g.strokeStyle = 'rgba(232,181,74,.08)'; g.lineWidth = 3;
+  for (const rot of [0, Math.PI / 4]) { g.save(); g.translate(540, 760); g.rotate(rot); g.strokeRect(-520, -520, 1040, 1040); g.restore(); }
+  const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(LOGO(160).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+  await new Promise(r => { img.onload = r; img.onerror = r; });
+  try { g.drawImage(img, 460, 150, 160, 160); } catch (e) {}
+  g.textAlign = 'center'; g.fillStyle = '#F7F2E8'; g.font = '600 64px "Readex Pro", sans-serif'; g.fillText('IQRA', 540, 400);
+  return {c, g};
+}
+function wrapAr(g, text, maxW) { const ws = text.split(' '), lines = []; let cur = ''; for (const w of ws) { const tt = cur ? cur + ' ' + w : w; if (g.measureText(tt).width > maxW && cur) { lines.push(cur); cur = w; } else cur = tt; } if (cur) lines.push(cur); return lines; }
+async function shareResult(R) {
+  const {c, g} = await cardBase(), su = SURA[R.s];
+  g.fillStyle = '#E8B54A'; g.font = '600 60px "Readex Pro", sans-serif'; g.fillText(`${su.name} · ${t('ayah')} ${AR(R.v)}`, 540, 540);
+  g.direction = 'rtl'; g.fillStyle = '#F7F2E8'; g.font = '400 84px "Amiri Quran", serif';
+  const lines = wrapAr(g, su.v[R.v - 1][0], 920).slice(0, 3); lines.forEach((l, i) => g.fillText(l, 540, 720 + i * 150)); g.direction = 'ltr';
+  const cy = 1260; g.lineWidth = 36; g.strokeStyle = '#22344F'; g.beginPath(); g.arc(540, cy, 200, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = '#E8B54A'; g.lineCap = 'round'; g.beginPath(); g.arc(540, cy, 200, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.005, R.score / 100)); g.stroke();
+  g.fillStyle = '#F7F2E8'; g.font = '600 120px "Readex Pro", sans-serif'; g.fillText(AR(R.score) + PCT(), 540, cy + 40);
+  g.font = '400 46px "Readex Pro", sans-serif'; g.fillStyle = '#C9D2DE'; g.fillText(x('cardMatch'), 540, cy + 300);
+  g.fillStyle = '#E8B54A'; g.font = '400 64px "Amiri Quran", serif'; g.fillText('★'.repeat(starsOf(R.score)) || 'اقْرَأْ', 540, 1720);
+  return shareBlob(await new Promise(r => c.toBlob(r, 'image/png')), 'iqra-resultat.png');
+}
+async function invite() {
+  const url = /^https?:/.test(location.protocol) && !/claude/.test(location.host) ? location.origin + location.pathname.replace(/index\.html$/, '') : '';
+  const text = x('invTxt') + (url ? ' ' + url : '');
+  try { if (navigator.share) { await navigator.share({title: 'IQRA', text, url: url || undefined}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); toast(x('copied')); } catch (e) { toast(text); }
+}
+/* ---------- Ramadan ---------- */
+function ramInfo() {
+  const st = S.ramStart || '2027-02-08', d0 = new Date(st + 'T00:00:00'), td = new Date(today() + 'T00:00:00');
+  const diff = Math.round((td - d0) / 864e5);
+  return {start: st, day: diff + 1, active: diff >= 0 && diff < 30, soon: diff < 0 && diff >= -60 ? -diff : 0};
+}
+function ramCard() {
+  const r = ramInfo();
+  if (r.active) return `<div class="sec"><div class="dark" style="display:grid;gap:10px"><div class="row" style="gap:12px"><span style="color:var(--gold)">${I.moon}</span><span style="flex:1"><b style="color:var(--gold)">${x('ramMub')}</b> · ${x('ramDay', {d: AR(r.day)})}${r.day >= 21 ? `<span class="small" style="display:block;color:#A9B4C4">${x('ramLast')}</span>` : ''}</span></div>${S.khatm ? '' : `<a class="btn gold" href="#khatm" style="text-decoration:none">${x('ramPlan')}</a>`}</div></div>`;
+  if (r.soon && r.soon <= 40) return `<div class="sec"><a class="card row" href="#khatm" style="text-decoration:none;color:inherit;background:var(--tip);border:0"><span style="color:var(--goldtx)">${I.moon}</span><span style="flex:1"><b>${x('ramSoon', {d: AR(r.soon)})}</b><span class="small" style="display:block">${S.khatm ? k('khT') : x('ramPlan')}</span></span></a></div>`;
+  return '';
+}
+function guideCard() {
+  if (S.guided) return '';
+  return `<div class="sec"><div class="card" id="guide" style="border:2px solid var(--gold)"><b>${x('guideT')}</b><ol style="margin:8px 0 10px;padding-inline-start:20px;display:grid;gap:6px">${['g1', 'g2', 'g3', 'g4'].map(q => `<li>${x(q)}</li>`).join('')}</ol><button class="btn gold" id="gok">${x('gOk')}</button></div></div>`;
+}
+
+
+const TIPS = {
+ ar:[['القلقلة','إذا سكنت حروف «قطب جد» نُطقت بنبرة خفيفة تُسمَع.','قُطْبُ جَدٍّ'],['المدّ الطبيعي','الألف والواو والياء حروف مدّ تُمدّ حركتين.','قَالَ'],['الغنّة','النون والميم المشدّدتان تُنطقان بغنّة مقدارها حركتان.','إِنَّ · ثُمَّ']],
+ sv:[['Qalqala','När ق ط ب ج د har sukun studsar ljudet lätt så att bokstaven hörs.','قُطْبُ جَدٍّ'],['Madd ṭabīʿī','Alif, wāw och yā som förlängningsbokstav dras ut två ḥarakāt.','قَالَ'],['Ghunna','Nūn och mīm med shadda uttalas nasalt i två ḥarakāt.','إِنَّ · ثُمَّ']]
+};
+T.en = {dir:'ltr',salam:'Assalamu alaikum',today:'Continue your journey today',cont:'Continue where you left off',sura:'Surah',ayah:'Verse',of:'of',start:'Start practising',goal:"Today's goal",min:'min',acc:'Average accuracy',suras:'Surahs',done:'Done',ayat:'verses',home:'Home',train:'Practise',hifz:'Memorise',stats:'Progress',set:'Settings',days:'days',listenThen:'Listen, then recite',guided:'Recite with guide',match:'Follow the melody',press:'Tap and start reciting',stop:'Tap to stop',listening:'Listening…',reciter:'Reciter',noRef:'No reference recording for this verse yet',addRef:"Add the reciter's voice",upload:'Upload an audio file',recRef:'Record a reference (e.g. your teacher)',refOk:'Reference saved',score:'Result',well:'Well done',better:'Better than your last attempt',wbw:'Word by word',tip:'One tip',higher:'Raise your pitch a little on',lower:'Lower your pitch a little on',steady:'Keep the pitch steadier on',great:'Excellent! Your melody is close to the reciter',again:'Try again',next:'Next verse',compare:'Compare with the reciter',you:'You',ref:'Reciter',back:'Back',journey:'Your journey',mastered:'verses mastered',memo:'Memorisation',level:'Level',hidePct:'Hiding',words:'of the words',knew:'I knew it',practice:'Needs practice',reveal:'Show the verse',due:"Today's review",noDue:'Nothing to review today',streak:'days in a row',best:'Best',hours:'Practice time',firstVsNow:'Listen to your progress',firstDay:'First attempt',latest:'Latest',noRec:'No recordings yet',lang:'Language',dgoal:'Daily goal',del:'Delete all data',delQ:'Delete all progress and recordings from this device?',yes:'Yes, delete',cancel:'Cancel',deleted:'Deleted',privacy:'All your recordings and progress are stored only on this device and are never sent to a server.',credits:'Sources',micNo:'The microphone is not available here. You can upload a recording instead.',uploadMine:'Upload your recording',tooShort:'The recording was too short or too quiet. Try again.',welcome:'Recite the Quran with your voice and learn the melody verse by verse',begin:'Start now',goalQ:'What do you want to achieve?',g1:'Better recitation and melody',g1s:'Recite like your favourite reciter',g2:'Memorisation',g2s:'Learn surahs step by step with review',perDay:'How many minutes a day?',go:'Continue',approx:'Approximate score per word',freePractice:'Free practice: record and see your pitch curve. Add a reference to get a score.',play:'Play',stable:'Pitch stability',tr:'Translation',
+ allSuras:'All surahs', search:'Search surah by name or number', trainThis:'Practise verse', tapVerse:'Tap a verse to practise it', showTr:'Show translation', hideTr:'Hide translation', bookmark:'Bookmark', bookmarks:'Bookmarks', goSura:'Go to surah'};
+KT.en = {kh:'Khatm',khT:'Ramadan khatm',khSub:'Read the whole Quran in the number of days you choose',days:'Number of days',startD:'Start date',create:'Start the plan',perDay:'pages a day, roughly',perPrayer:'pages after each prayer',day:'Day',pagesRead:'pages read',todayRead:"Today's reading",left:'left',ahead:'You are ahead of the plan',behind:'No problem – the remaining pages are spread over the coming days',done:'Khatm complete! May God bless you',juz:'Juz',juz1:'Juz',finish:'Expected finish',share:'Share your progress',read:'Read',page:'Page',pages:'pages',markNext:'Read – next',prev:'Previous',next:'Next',reset:'End the plan',resetQ:'End the khatm plan? Only khatm progress is deleted.',loading:'Loading the Quran…',loadErr:'Could not load the Quran text.',custom:'Other',saveImg:'Press and hold the image to save it',prayers:['Fajr','Dhuhr','Asr','Maghrib','Isha'],cardDay:'Day',cardOf:'of',cardRead:'of the Quran',ofQuran:'of the Quran',notStarted:'The plan starts',jump:'Go to page'};
+TIPS.en = [['Qalqala','When ق ط ب ج د carry sukun, the sound bounces lightly so the letter is heard.','قُطْبُ جَدٍّ'],['Madd ṭabīʿī','Alif, wāw and yā as lengthening letters are held for two ḥarakāt.','قَالَ'],['Ghunna','Nūn and mīm with shadda are pronounced nasally for two ḥarakāt.','إِنَّ · ثُمَّ']];
+/* extra strings: [ar, sv, en] */
+const XS = {
+ remT:['تذكير بعد الصلوات','Påminnelser efter bönerna','Reminders after prayers'],
+ remS:['تذكير يومي بقراءة الختمة بعد كل صلاة. اضبط الأوقات حسب مدينتك.','Daglig påminnelse om khatm-läsningen efter varje bön. Ställ in tiderna efter din stad.','A daily reminder for your khatm reading after each prayer. Set the times for your city.'],
+ on:['تفعيل','Slå på','Turn on'], off:['إيقاف','Stäng av','Turn off'],
+ remOn:['التذكير مفعّل','Påminnelserna är på','Reminders are on'], remNo:['لم يُسمح بالإشعارات','Notiser är inte tillåtna i telefonens inställningar','Notifications are not allowed in your phone settings'],
+ remTxt:['حان وقت ورد الختمة بعد {p}','Dags för dagens khatm efter {p}','Time for today\'s khatm after {p}'],
+ pol:['سياسة الخصوصية','Integritetspolicy','Privacy policy'], terms:['شروط الاستخدام','Användarvillkor','Terms of use'],
+ tipT:['نصيحة اليوم في التجويد','Dagens tajwid-tips','Tajwid tip of the day'],
+ txt:['حجم النص','Textstorlek','Text size'],
+ noise:['معايرة الضجيج','Kalibrera bakgrundsljud','Calibrate background noise'],
+ noiseS:['ابقَ صامتاً لثانيتين حتى يتعرّف IQRA على ضجيج المكان.','Var tyst i två sekunder så lär sig IQRA hur bullrigt det är där du är.','Stay quiet for two seconds so IQRA learns how noisy your room is.'],
+ noiseGo:['ابدأ المعايرة','Starta kalibrering','Start calibration'], noiseRun:['صمت… أستمع للضجيج','Tyst… jag mäter bruset','Quiet… measuring noise'],
+ noiseOk:['تم الضبط','Klart – inställt','Done – set'], noiseReset:['إعادة الضبط','Återställ','Reset'],
+ bk:['نسخة احتياطية','Säkerhetskopia','Backup'],
+ bkS:['احفظ تقدّمك وتسجيلاتك في ملف، واستعدها على هاتف جديد.','Spara dina framsteg och inspelningar i en fil och läs in dem på en ny telefon.','Save your progress and recordings to a file and restore them on a new phone.'],
+ bkOut:['تصدير','Exportera','Export'], bkIn:['استيراد','Importera','Import'], bkOk:['تمت الاستعادة','Återställt','Restored'], bkErr:['الملف غير صالح','Filen kunde inte läsas','The file could not be read'],
+ bkQ:['سيحلّ محتوى الملف محل بياناتك الحالية. هل تريد المتابعة؟','Filens innehåll ersätter din nuvarande data. Vill du fortsätta?','The file will replace your current data. Continue?'],
+ inv:['ادعُ صديقاً','Bjud in en vän','Invite a friend'],
+ invTxt:['أتدرّب على تلاوة القرآن ونغمتها مع IQRA – مجاني. جرّبه معي:','Jag tränar Koranrecitation och ton med IQRA – gratis. Prova du också:','I practise Quran recitation and melody with IQRA – free. Try it with me:'],
+ copied:['تم النسخ','Kopierat','Copied'],
+ ram:['رمضان','Ramadan','Ramadan'], ramStart:['بداية رمضان','Ramadan börjar','Ramadan starts'],
+ ramS:['التاريخ يعتمد على رؤية الهلال – عدّله حسب مسجدك.','Datumet beror på månsikten – ändra efter din moské.','The date depends on the moon sighting – adjust it to your mosque.'],
+ ramDay:['اليوم {d} من رمضان','Dag {d} av Ramadan','Day {d} of Ramadan'],
+ ramLast:['العشر الأواخر – اغتنم الليالي','De tio sista nätterna – ta vara på dem','The last ten nights – make the most of them'],
+ ramSoon:['{d} يوماً حتى رمضان','{d} dagar kvar till Ramadan','{d} days until Ramadan'],
+ ramPlan:['ابدأ خطة الختمة','Starta din khatm-plan','Start your khatm plan'],
+ ramMub:['رمضان مبارك','Ramadan Mubarak','Ramadan Mubarak'],
+ shareRes:['شارك النتيجة','Dela resultatet','Share result'],
+ cardMatch:['تطابق النغمة','tonträff','melody match'],
+ split:['عندك السورة كاملة في ملف واحد؟','Har du hela suran i en ljudfil?','Have the whole surah in one audio file?'],
+ splitS:['ارفعها وسيقسّمها IQRA آيةً آية عند الوقفات. استخدم فقط تسجيلات يحقّ لك استخدامها.','Ladda upp den så delar IQRA upp den vers för vers vid pauserna. Använd bara inspelningar du har rätt att använda.','Upload it and IQRA splits it verse by verse at the pauses. Only use recordings you have the right to use.'],
+ splitBtn:['ارفع السورة كاملة','Ladda upp hela suran','Upload the whole surah'],
+ splitting:['أقسّم التسجيل…','Delar upp inspelningen…','Splitting the recording…'],
+ splitOk:['تم: {n} آيات لها صوت مرجعي الآن','Klart: {n} verser har nu en referens','Done: {n} verses now have a reference'],
+ splitWeak:['بعض الوقفات قصيرة – استمع للتأكد أن كل آية صحيحة.','Vissa pauser var korta – lyssna och kontrollera att varje vers stämmer.','Some pauses were short – listen and check that each verse is right.'],
+ splitNo:['لم أجد وقفات كافية بين الآيات. جرّب تسجيلاً بوقفات أوضح.','Hittade inte tillräckligt många pauser mellan verserna. Prova en inspelning med tydligare pauser.','Not enough pauses between verses were found. Try a recording with clearer pauses.'],
+ guideT:['هكذا يعمل IQRA','Så funkar IQRA','How IQRA works'],
+ g1:['أضف صوت القارئ لآية (ارفع ملفاً أو سجّل معلّمك)','Lägg till läsarens röst för en vers (ladda upp eller spela in din lärare)','Add the reciter\'s voice for a verse (upload or record your teacher)'],
+ g2:['استمع، ثم اضغط على الميكروفون واقرأ','Lyssna, tryck sedan på mikrofonen och läs','Listen, then tap the microphone and recite'],
+ g3:['شاهد أي كلمات طابقت النغمة وأيها تحتاج تدريباً','Se vilka ord som träffade tonen och vilka som behöver övas','See which words matched the melody and which need practice'],
+ g4:['اقرأ المصحف كاملاً واضغط على أي آية لتتدرّب عليها','Läs hela Koranen och tryck på en vers för att träna den','Read the whole Quran and tap any verse to practise it'],
+ gOk:['فهمت','Jag förstår','Got it'],
+ theme:['المظهر','Utseende','Appearance'], th_auto:['تلقائي','Auto','Auto'], th_light:['فاتح','Ljust','Light'], th_dark:['داكن','Mörkt','Dark'],
+ khOver:['انتهت مدة الخطة – لا بأس، أكمل بخطوتك','Planens dagar är slut – ingen fara, fortsätt i din takt','The plan\'s days are over – no problem, continue at your pace'],
+ khExt:['مدّد الخطة','Förläng planen','Extend the plan'],
+ qLoad:['أجلب صوت القارئ…','Hämtar läsarens röst…','Loading the reciter\'s voice…'],
+ qVia:['الصوت من مؤسسة القرآن (Quran.com)','ljud via Quran Foundation (Quran.com)','audio via Quran Foundation (Quran.com)'],
+ qNoA:['يمكنك الاستماع للقارئ، لكن تعذّر تحليل نغمته هنا. ارفع تسجيلاً أو استخدم تطبيق الهاتف للحصول على نتيجة.','Du kan lyssna på läsaren, men tonen kunde inte analyseras här. Ladda upp en inspelning eller använd mobilappen för poäng.','You can listen to the reciter, but the melody could not be analysed here. Upload a recording or use the phone app to get a score.'],
+ qOff:['لا يوجد اتصال – صوت القارئ يحتاج إلى إنترنت','Ingen anslutning – läsarens röst kräver internet','No connection – the reciter\'s voice needs internet'],
+ qOffOpt:['تسجيلاتي فقط','Bara mina egna inspelningar','Only my own recordings'],
+ qS:['يُجلب صوت القارئ آيةً آية من خوادم مؤسسة القرآن (Quran.com) أثناء التدريب. تسجيلاتك أنت تبقى على جهازك.','Läsarens röst hämtas vers för vers från Quran Foundations servrar (Quran.com) när du tränar. Dina egna inspelningar stannar i telefonen.','The reciter\'s voice is streamed verse by verse from Quran Foundation (Quran.com) while you practise. Your own recordings stay on your phone.'],
+ qListen:['استمع إلى القارئ','Lyssna på läsaren','Listen to the reciter'],
+ contRead:['تابع القراءة','Fortsätt läsa','Continue reading'],
+ refs:['آيات لها صوت مرجعي','verser med referens','verses with a reference'],
+};
+const x = (key, vars) => { let s = (XS[key] || [key, key, key])[{ar: 0, sv: 1, en: 2}[S.lang] ?? 1]; if (vars) for (const v in vars) s = s.replace('{' + v + '}', vars[v]); return s; };
+const PCT = () => S.lang === 'ar' ? '٪' : '%';
+function tipCard() {
+  const d = new Date(), n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), [h, b, ex] = TIPS[S.lang][n % 3];
+  return `<div class="sec"><div class="card row" style="align-items:flex-start"><span style="color:var(--goldtx)">${I.bulb}</span><div style="flex:1"><div class="small" style="color:var(--goldtx)">${x('tipT')}</div><b>${h}</b><div class="m">${b}</div><div class="q" style="font-size:24px;margin-top:4px">${ex}</div></div></div></div>`;
+}
+/* ---------- views ---------- */
+let view = {name: 'home'}, lastResult = null;
+const app = $('#app');
+
+function setLang() { document.documentElement.lang = S.lang; document.documentElement.dir = T[S.lang].dir; document.documentElement.style.setProperty('--qs', S.qs || 1); if (S.theme) document.documentElement.dataset.theme = S.theme; else delete document.documentElement.dataset.theme; }
+function tabs(active) {
+  const items = [['home', I.home, t('home')], ['train', I.mic, t('train')], ['khatm', I.moon, k('kh')], ['hifz', I.book, t('hifz')], ['stats', I.chart, t('stats')]];
+  $('#tabs').innerHTML = items.map(([h, ic, l]) => `<a href="#${h}" class="${active === h ? 'on' : ''}" ${active === h ? 'aria-current="page"' : ''}>${ic}${l}</a>`).join('');
+  $('#tabs').style.display = active ? '' : 'none';
+}
+function header(backTo, title, sub, right = '') {
+  return `<div class="top"><a class="ib" href="#${backTo}" aria-label="${t('back')}" style="color:inherit">${I.back}</a><div style="text-align:center"><div class="${/[\u0600-\u06FF]/.test(title) ? 'q' : ''}" style="font-size:${/[\u0600-\u06FF]/.test(title) ? 22 : 18}px;line-height:1.3;font-weight:${/[\u0600-\u06FF]/.test(title) ? 400 : 600}">${title}</div><div class="small">${sub}</div></div>${right || '<span style="width:44px"></span>'}</div>`;
+}
+
+function vOnboard(step = 0) {
+  tabs(null);
+  if (step === 0) {
+    app.innerHTML = `<div style="min-height:100vh;background:var(--night);color:#F7F2E8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center">
+      ${LOGO(124, '#172840')}<div style="font-size:52px;font-weight:600;letter-spacing:.18em;direction:ltr;line-height:1">IQRA</div><div class="q" style="font-size:34px;color:var(--gold)">اقْرَأْ</div>
+      <p style="color:#C9D2DE;max-width:300px;margin:0">${t('welcome')}</p>
+      <div style="width:100%;max-width:340px;display:grid;gap:10px;margin-top:24px"><button class="btn gold" id="ob1">${t('begin')}</button>
+      <div class="seg" style="background:#172840;grid-template-columns:repeat(3,minmax(0,1fr))">${['ar', 'sv', 'en'].map(l => `<button aria-pressed="${S.lang === l}" data-l="${l}" style="color:#F7F2E8">${{ar: 'العربية', sv: 'Svenska', en: 'English'}[l]}</button>`).join('')}</div></div></div>`;
+    $('#ob1').onclick = () => vOnboard(1);
+    app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { S.lang = b.dataset.l; save(); setLang(); vOnboard(0); });
+    return;
+  }
+  app.innerHTML = `<div class="sec" style="margin-top:28px"><h1>${t('goalQ')}</h1></div>
+   <div class="sec" role="radiogroup" style="display:grid;gap:10px">${[['tone', t('g1'), t('g1s')], ['hifz', t('g2'), t('g2s')]].map(([k, a, b]) => `<button class="opt" role="radio" aria-checked="${S.goal === k}" data-g="${k}"><div><b>${a}</b><div class="small" style="color:inherit;opacity:.8">${b}</div></div></button>`).join('')}</div>
+   <div class="sec" style="margin-top:24px"><h2>${t('perDay')}</h2></div>
+   <div class="sec" role="radiogroup" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${[5, 10, 20].map(m => `<button class="opt" style="justify-content:center" role="radio" aria-checked="${S.daily === m}" data-m="${m}"><b>${AR(m)}</b>&nbsp;${t('min')}</button>`).join('')}</div>
+   <div class="sec" style="margin-top:30px"><button class="btn ink" id="ob2">${t('go')}</button></div>`;
+  app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { S.goal = b.dataset.g; save(); vOnboard(1); });
+  app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.daily = +b.dataset.m; save(); vOnboard(1); });
+  $('#ob2').onclick = () => { S.onboarded = true; save(); location.hash = S.goal === 'hifz' ? '#hifz' : '#home'; route(); };
+}
+
+function vHome() {
+  tabs('home');
+  const {s, v} = S.cur, su = SURA[s], secs = S.secs[today()] || 0, mins = Math.floor(secs / 60);
+  const recent = Object.values(S.verses).filter(x => x.last != null).map(x => x.last);
+  const avg = recent.length ? Math.round(recent.reduce((a, b) => a + b, 0) / recent.length) : null;
+  app.innerHTML = `<div class="top"><div class="brand">${LOGO(34)}IQRA</div><div class="row" style="gap:8px"><span class="pill">${I.fire}${AR(streakNow())} ${t('days')}</span><a class="ib" href="#settings" aria-label="${t('set')}" style="color:inherit">${I.gear}</a></div></div>
+  <div class="sec"><div class="m">${t('salam')}</div><h1>${t('today')}</h1></div>
+  ${ramCard()}${guideCard()}
+  <div class="sec"><div class="dark" style="display:grid;gap:12px">
+    <div class="row sp"><div><div style="color:var(--gold);font-size:13px">${t('cont')}</div><div style="font-size:20px;font-weight:600">${t('sura')} ${su.name}</div></div><div class="m" style="font-size:13px">${t('ayah')} ${AR(v)} ${t('of')} ${AR(su.v.length)}</div></div>
+    <p class="q verse" style="font-size:30px;color:#F7F2E8">${su.v[v - 1][0]}</p>
+    <div class="bar" style="background:#22344F"><i style="width:${Math.round(100 * suraStars(s) / (su.v.length * 3))}%"></i></div>
+    <a class="btn gold" href="#train" style="text-decoration:none">${I.mic}${t('start')}</a></div></div>
+  <div class="sec grid2">
+    <div class="card"><div class="m">${t('goal')}</div><div style="font-size:22px;font-weight:600">${AR(mins)} <span class="m">/ ${AR(S.daily)} ${t('min')}</span></div><div class="bar" style="margin-top:8px"><i style="width:${Math.min(100, Math.round(100 * secs / 60 / S.daily))}%;background:var(--ink)"></i></div></div>
+    <div class="card"><div class="m">${t('acc')}</div><div style="font-size:22px;font-weight:600">${avg == null ? '—' : AR(avg) + (S.lang === 'ar' ? '٪' : '%')}</div><div class="small">${AR(mastered())} ${t('mastered')}</div></div>
+  </div>
+  ${S.khatm ? (() => { const st = khatmStatus(); return `<div class="sec"><a class="card row" href="#khatm" style="text-decoration:none;color:inherit">${ring(100 * st.read / NP, 64, 7, '#E8B54A', 'var(--soft)', '')}<span style="flex:1"><b>${k('khT')}</b><span class="small" style="display:block">${st.dayIdx >= 1 ? k('day') + ' ' + AR(Math.min(st.dayIdx, S.khatm.days)) + ' · ' + AR(st.todayLeft) + ' ' + k('pages') + ' ' + k('left') : k('notStarted') + ' ' + esc(S.khatm.start)}</span></span>${I.book}</a></div>`; })() : `<div class="sec"><a class="card row" href="#khatm" style="text-decoration:none;color:inherit;background:var(--tip);border:0"><span style="color:var(--goldtx)">${I.moon}</span><span style="flex:1"><b>${k('khT')}</b><span class="small" style="display:block">${k('khSub')}</span></span></a></div>`}
+  ${S.lastPage ? `<div class="sec"><a class="card row" href="#read-${S.lastPage}" style="text-decoration:none;color:inherit">${I.book}<span style="flex:1"><b>${x('contRead')}</b><span class="small" style="display:block">${k('page')} ${AR(S.lastPage)}</span></span></a></div>` : ''}
+  ${tipCard()}
+  <div class="sec row sp" style="margin-top:20px"><h2>${t('suras')}</h2><a href="#suras" class="small" style="color:var(--goldtx)">${t('allSuras')}</a></div>
+  <div class="sec"><div class="card list" style="padding:0;overflow:hidden">${Q.map(x => { const st = suraStars(x.id), mx = x.v.length * 3;
+    return `<a href="#sura-${x.id}"><span class="num">${AR(x.id)}</span><span style="flex:1"><span class="q" style="font-size:22px;display:block;line-height:1.4">${x.name}</span><span class="small">${S.lang !== 'ar' ? esc(x.tr) + ' · ' : ''}${AR(x.v.length)} ${t('ayat')}</span></span><span class="small" style="color:${st === mx ? 'var(--hittx)' : ''}">${st === mx ? t('done') : '★ ' + AR(st) + '/' + AR(mx)}</span></a>`; }).join('')}</div></div>`;
+  if ($('#gok')) $('#gok').onclick = () => { S.guided = true; save(); $('#guide').parentElement.remove(); };
+}
+
+async function vSuras() {
+  tabs('home');
+  if (!FULL) { app.innerHTML = `<p class="sec m" style="margin-top:40px;text-align:center">${k('loading')}</p>`; try { await loadFull(); } catch (e) { return; } if (location.hash !== '#suras') return; }
+  const tl = S.lang === 'ar' ? null : await loadTr(S.lang);
+  app.innerHTML = header('home', t('allSuras'), AR(114) + ' ' + t('suras').toLowerCase()) + `<div class="sec"><input id="sq" type="search" placeholder="${t('search')}" aria-label="${t('search')}" style="width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px"></div>
+   <div class="sec"><div class="card list" id="sl" style="padding:0;overflow:hidden"></div></div>`;
+  const nz = v => (v || '').normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').toLowerCase().replace(/[^a-z0-9åäö\u0621-\u064A]/g, '');
+  const draw = q => { q = nz(q);
+    $('#sl').innerHTML = FULL.s.map((x, i) => ({id: i + 1, name: x[0], tr: x[1], n: x[2], m: tl ? tl.n[i] : ''})).filter(x => !q || String(x.id) === q || nz(x.name).includes(q) || nz(x.tr).includes(q) || nz(x.m).includes(q))
+      .map(x => `<a href="#sura-${x.id}"><span class="num">${AR(x.id)}</span><span style="flex:1"><span class="q" style="font-size:22px;display:block;line-height:1.4">${x.name}</span><span class="small">${S.lang !== 'ar' ? esc(x.tr) + (x.m && !same(x.tr, x.m) ? ' – ' + esc(x.m) : '') + ' · ' : ''}${AR(x.n)} ${t('ayat')}</span></span></a>`).join(''); };
+  draw(''); $('#sq').oninput = e => draw(e.target.value);
+}
+
+function vSura(id) {
+  tabs('home'); const su = SURA[id]; if (!su) { location.hash = '#home'; return; }
+  let cur = su.v.findIndex((_, i) => vstate(id, i + 1).best < 50); if (cur < 0) cur = su.v.length - 1;
+  app.innerHTML = header('home', su.name, S.lang !== 'ar' ? esc(su.tr + (su.sv && !same(su.tr, su.sv) ? ' – ' + su.sv : '')) : t('journey'), `<span class="pill">★ ${AR(suraStars(id))}/${AR(su.v.length * 3)}</span>`) +
+  `<div class="sec"><div class="bar" style="height:8px"><i style="width:${Math.round(100 * suraStars(id) / (su.v.length * 3))}%;background:var(--ink)"></i></div></div>
+  <div class="sec path">${su.v.map((vv, i) => { const st = vstate(id, i + 1), n = starsOf(st.best), isCur = i === cur, cls = isCur ? 'cur' : (st.tries ? '' : 'new');
+    return `<button class="node" data-v="${i + 1}" style="width:100%;text-align:start;${i % 2 ? 'padding-inline-start:44px' : ''}"><span class="dot ${cls}">${AR(i + 1)}</span><span style="flex:1"><span class="q" style="font-size:20px;line-height:1.6;display:block">${vv[0]}</span><span class="stars">${stars(n)}</span></span></button>`; }).join('')}</div>
+  <div class="sec"><div class="card" style="background:var(--tip);border:0"><b>${x('split')}</b><p class="small" style="margin:4px 0 10px">${x('splitS')}</p><label class="btn ghost" style="cursor:pointer">${I.head}${x('splitBtn')}<input type="file" id="spf" accept="audio/*" hidden></label><p class="small" id="spm" role="status" style="margin:8px 0 0"></p></div></div>`;
+  app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { S.cur = {s: id, v: +b.dataset.v}; save(); location.hash = '#train'; });
+  $('#spf').onchange = async e => { const f = e.target.files[0]; if (!f) return; const m = $('#spm'); m.textContent = x('splitting');
+    try { const r = await splitSura(id, f); if (!r.ok) { m.textContent = x('splitNo'); return; } toast(x('splitOk', {n: AR(r.n)})); m.textContent = x('splitOk', {n: AR(r.n)}) + (r.weak ? ' ' + x('splitWeak') : ''); }
+    catch (er) { m.textContent = x('splitNo'); } };
+}
+
+/* ---------- Läsarens röst (Quran Foundation) ---------- */
+const QARIS = [
+  {id: 'alafasy', n: 'Mishari Rashid al-ʿAfasy', ar: 'مشاري راشد العفاسي', p: 'Alafasy/mp3/', st: 'Murattal'},
+  {id: 'basit-mj', n: 'AbdulBaset AbdulSamad', ar: 'عبد الباسط عبد الصمد', p: 'AbdulBaset/Mujawwad/mp3/', st: 'Mujawwad'},
+];
+const QBASES = ['https://verses.quran.foundation/', 'https://verses.quran.com/'];
+fetch('reciters.json').then(r => r.ok ? r.json() : null).then(j => { if (Array.isArray(j) && j.length) { QARIS.length = 0; j.forEach(q => q && q.id && q.p && QARIS.push(q)); } }).catch(() => {});
+const qari = () => S.qari === 'off' ? null : (QARIS.find(q => q.id === (S.qari || QARIS[0].id)) || QARIS[0]);
+const qName = q => S.lang === 'ar' ? q.ar : q.n;
+const qFile = (q, s, v) => q.p + String(s).padStart(3, '0') + String(v).padStart(3, '0') + '.mp3';
+const QTTL = 6 * 864e5; /* villkoren: högst en vecka */
+async function qFetch(q, s, v) {
+  for (const b of QBASES) {
+    const url = b + qFile(q, s, v);
+    try {
+      if (window.IQRA_NATIVE?.fetchAudio) return {blob: await window.IQRA_NATIVE.fetchAudio(url), url};
+      const r = await fetch(url, {mode: 'cors'}); if (r.ok) return {blob: await r.blob(), url};
+    } catch (e) {}
+  }
+  return null;
+}
+async function qariRef(s, v) {
+  const q = qari(); if (!q) return null;
+  const key = 'qc:' + q.id + ':' + vk(s, v), urls = QBASES.map(b => b + qFile(q, s, v));
+  const c = await idbGet(key);
+  if (c && c.curve && Date.now() - c.ts < QTTL) return {curve: c.curve, urls, qari: q};
+  if (navigator.onLine === false) return {urls, qari: q, offline: true};
+  const f = await qFetch(q, s, v);
+  if (!f) return {urls, qari: q, noAnalysis: true};
+  try { const curve = await analyzeBlob(f.blob); if (voiced(curve) < 15) throw 0; await idbSet(key, {curve, ts: Date.now()}); return {curve, blob: f.blob, urls: [f.url], qari: q}; }
+  catch (e) { return {urls, qari: q, noAnalysis: true}; }
+}
+function playSrc(ref, onTime) {
+  return new Promise(res => {
+    const srcs = ref.blob ? [URL.createObjectURL(ref.blob)] : (ref.urls || []);
+    let i = 0, a = null;
+    const next = () => { if (i >= srcs.length) return res(null); a = new Audio(srcs[i++]); a.onerror = next; a.onended = () => res(a); if (onTime) a.ontimeupdate = () => onTime(a); a.play().catch(next); playSrc.cur = a; };
+    try { playSrc.cur && playSrc.cur.pause(); } catch (e) {}
+    next();
+  });
+}
+async function qPrefetch(s, v) { const su = SURA[s]; if (!su || v > su.v.length) return; const q = qari(); if (!q) return; const c = await idbGet('qc:' + q.id + ':' + vk(s, v)); if (!c || Date.now() - c.ts > QTTL) qariRef(s, v).catch(() => {}); }
+
+let trainMode = 'listen';
+async function vTrain() {
+  tabs('train');
+  const {s, v} = S.cur, su = SURA[s], txt = su.v[v - 1][0], ws = words(txt);
+  let ref = await idbGet('ref:' + vk(s, v)); const wantQ = !ref && qari();
+  app.innerHTML = header('sura-' + s, su.name, `${t('ayah')} ${AR(v)} ${t('of')} ${AR(su.v.length)}`, `<button class="ib" id="refb" aria-label="${t('reciter')}">${I.head}</button>`) +
+  `<div class="sec"><div class="card" style="text-align:center"><p class="q verse" id="vt">${ws.map((w, i) => `<span class="w" data-i="${i}">${w}</span>`).join(' ')}</p>${S.lang !== 'ar' && su.v[v - 1][1] ? `<div class="small">${esc(su.v[v - 1][1])}</div>` : ''}</div></div>
+  <div class="sec"><div class="seg" role="group"><button aria-pressed="${trainMode === 'listen'}" data-mode="listen">${t('listenThen')}</button><button aria-pressed="${trainMode === 'guide'}" data-mode="guide">${t('guided')}</button></div></div>
+  <div class="sec"><div class="chart"><div class="row sp" style="padding:0 4px 6px"><b style="font-size:14px">${t('match')}</b><span class="small" id="live" style="color:var(--gold)"></span></div><canvas id="cv" role="img" aria-label="${t('match')}"></canvas>
+   <div class="hint" id="hint">${ref ? (trainMode === 'listen' ? I.head + `<span>${t('listenThen')}</span>` : I.mic + `<span>${t('press')}</span>`) : wantQ ? `<span>${x('qLoad')}</span>` : `<span>${t('freePractice')}</span>`}</div></div>
+   <p class="small" id="qc" style="text-align:center;margin:6px 0 0">${ref ? '' : wantQ ? `${t('reciter')}: ${esc(qName(wantQ))} · ${x('qVia')}` : ''}</p></div>
+  <div class="sec row" style="justify-content:center;gap:26px;margin-top:22px">
+   <button class="round" id="pl" aria-label="${t('play')}" ${ref?.blob || wantQ ? '' : 'disabled style="opacity:.4"'}>${I.play}</button>
+   <button class="mic" id="mic" aria-label="${t('press')}" style="color:var(--gold)">${I.mic.replace('22', '38').replace('22', '38')}</button>
+   <button class="round" id="rd" aria-label="${t('again')}">${I.redo}</button></div>
+  <p class="m" id="ml" style="text-align:center;margin:12px 0 0">${t('press')}</p>
+  <div class="sec" style="text-align:center"><label class="small" style="cursor:pointer;text-decoration:underline">${t('uploadMine')}<input type="file" id="upm" accept="audio/*" hidden></label></div>`;
+  const cv = $('#cv'); const redraw = (att, sh) => drawChart(cv, ref?.curve, att, sh); redraw(null);
+  let audio = null;
+  const playRef = () => { if (!ref || !(ref.blob || ref.urls)) return; const spans = [...app.querySelectorAll('.w')];
+    playSrc(ref, a => { const p = a.currentTime / (a.duration || 1); const idx = Math.min(spans.length - 1, Math.floor(p * spans.length)); spans.forEach((x, i) => x.classList.toggle('on', i === idx)); })
+      .then(() => spans.forEach(x => x.classList.remove('on'))); };
+  const here = location.hash;
+  if (wantQ) qariRef(s, v).then(q => {
+    if (location.hash !== here || !$('#hint') || !q) return;
+    ref = q; $('#pl').disabled = false; $('#pl').style.opacity = '';
+    if (q.curve) { redraw(null); $('#hint').innerHTML = trainMode === 'listen' ? I.head + `<span>${t('listenThen')}</span>` : I.mic + `<span>${t('press')}</span>`; qPrefetch(s, v + 1); }
+    else $('#hint').innerHTML = `<span>${x(q.offline ? 'qOff' : 'qNoA')}</span>`;
+  });
+  $('#pl').onclick = playRef; $('#rd').onclick = () => vTrain();
+  $('#refb').onclick = () => refSheet(s, v);
+  app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { trainMode = b.dataset.mode; vTrain(); });
+  const finish = async (curve, blob, sec) => {
+    if (voiced(curve) < 15) { toast(t('tooShort')); return; }
+    addTime(sec || curve.length * 0.02);
+    const key = vk(s, v);
+    if (blob) { if (!(await idbGet('first:' + key))) await idbSet('first:' + key, blob); await idbSet('last:' + key, blob); }
+    if (!ref?.curve) { lastResult = {free: true, curve, s, v}; location.hash = '#result'; route(); return; }
+    const r = compare(ref.curve, curve, ws), st = vstate(s, v), prev = st.last;
+    S.verses[key] = {best: Math.max(st.best, r.score), last: r.score, prev, tries: st.tries + 1}; save();
+    try { window.IQRA_NATIVE?.tap(); } catch (e) {}
+    lastResult = {...r, s, v, prev, curve, blob, refSrc: ref && (ref.blob || ref.urls) ? {blob: ref.blob, urls: ref.urls} : null, qari: ref?.qari}; location.hash = '#result'; route();
+  };
+  $('#upm').onchange = async e => { const f = e.target.files[0]; if (!f) return; $('#ml').textContent = '…'; try { const c = await analyzeBlob(f); finish(c, f, c.length * 0.02); } catch (er) { toast(t('tooShort')); } };
+  let liveShift = null;
+  $('#mic').onclick = async () => {
+    const m = $('#mic');
+    if (rec) { m.classList.remove('rec'); $('#ml').textContent = '…'; const r = await rec.stop(); finish(r.curve, r.blob, r.sec); return; }
+    if (trainMode === 'guide') playRef();
+    try {
+      await startRec((c) => {
+        if (ref?.curve && c.length % 10 === 0) { const mc = median(c), mr = median(ref.curve); if (mc != null && mr != null) liveShift = mc - mr; }
+        redraw(c, liveShift || 0);
+        const spans = [...app.querySelectorAll('.w')], n = ref?.curve?.length || 150, idx = Math.min(spans.length - 1, Math.floor(c.length / n * spans.length));
+        spans.forEach((x, i) => x.classList.toggle('on', i === idx));
+      });
+      m.classList.add('rec'); m.innerHTML = I.stop; $('#ml').textContent = t('listening') + ' · ' + t('stop'); $('#hint').innerHTML = I.mic + `<span>${t('listening')}</span>`;
+    } catch (e) { toast(t('micNo')); }
+  };
+}
+
+function refSheet(s, v) {
+  const d = document.createElement('div'); d.className = 'sheet';
+  d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${t('reciter')}"><h2>${t('addRef')}</h2><p class="m">${t('ayah')} ${AR(v)} · ${SURA[s].name}</p>
+   <div style="display:grid;gap:10px"><label class="btn ghost" style="cursor:pointer">${t('upload')}<input type="file" accept="audio/*" id="rf" hidden></label>
+   <button class="btn ghost" id="rr">${I.mic}${t('recRef')}</button><button class="btn" id="rc">${t('cancel')}</button></div><p class="small" style="margin-top:14px">${t('privacy')}</p></div>`;
+  document.body.append(d);
+  const close = () => d.remove(); d.onclick = e => { if (e.target === d) close(); }; d.querySelector('#rc').onclick = close;
+  const store = async (curve, blob) => { if (voiced(curve) < 15) { toast(t('tooShort')); return; } await idbSet('ref:' + vk(s, v), {curve, blob}); toast(t('refOk')); close(); vTrain(); };
+  d.querySelector('#rf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { store(await analyzeBlob(f), f); } catch (er) { toast(t('tooShort')); } };
+  d.querySelector('#rr').onclick = async () => {
+    const b = d.querySelector('#rr');
+    if (rec) { const r = await rec.stop(); store(r.curve, r.blob); return; }
+    try { await startRec(); b.innerHTML = I.stop.replace('#fff', 'currentColor').replace('30', '20').replace('30', '20') + t('stop'); b.style.background = 'var(--miss)'; b.style.color = '#fff'; } catch (e) { toast(t('micNo')); }
+  };
+}
+
+function vResult() {
+  tabs('train');
+  const R = lastResult; if (!R) { location.hash = '#train'; return; }
+  const su = SURA[R.s], ws = words(su.v[R.v - 1][0]), pct = S.lang === 'ar' ? '٪' : '%';
+  if (R.free) {
+    const c = R.curve.filter(x => x != null), mean = c.reduce((a, b) => a + b, 0) / c.length;
+    let jit = 0; for (let i = 1; i < R.curve.length; i++) if (R.curve[i] != null && R.curve[i - 1] != null) jit += Math.abs(R.curve[i] - R.curve[i - 1]);
+    const stab = Math.max(0, Math.min(100, Math.round(100 - jit / c.length * 60)));
+    app.innerHTML = header('train', su.name, `${t('ayah')} ${AR(R.v)}`) + `<div class="sec"><div class="dark" style="text-align:center"><div class="m">${t('stable')}</div><div style="font-size:44px;font-weight:600">${AR(stab)}${pct}</div><p class="m">${t('freePractice')}</p></div></div>
+    <div class="sec"><div class="chart"><canvas id="cv"></canvas></div></div><div class="sec grid2" style="margin-top:20px"><a class="btn ghost" href="#train" style="text-decoration:none;color:inherit">${I.redo}${t('again')}</a><button class="btn gold" id="ar">${I.head}${t('addRef')}</button></div>`;
+    drawChart($('#cv'), null, R.curve, 0); $('#ar').onclick = () => refSheet(R.s, R.v); return;
+  }
+  const n = starsOf(R.score), worst = R.per.map((p, i) => ({...p, i})).sort((a, b) => a.score - b.score)[0];
+  let tip = t('great');
+  if (worst && worst.score < 85) tip = (Math.abs(worst.bias) < 0.6 ? t('steady') : worst.bias < 0 ? t('higher') : t('lower')) + ` <span class="q" style="font-size:20px">${ws[worst.i]}</span>`;
+  const circ = 2 * Math.PI * 62;
+  app.innerHTML = `<div style="background:var(--night);color:#F7F2E8;border-radius:0 0 34px 34px;padding:18px 18px 24px;text-align:center">
+   <div class="row sp"><a class="ib" href="#train" aria-label="${t('back')}" style="color:#F7F2E8;background:#172840;border:0">${I.back}</a><span class="small" style="color:#A9B4C4">${su.name} · ${t('ayah')} ${AR(R.v)}</span><span style="width:44px"></span></div>
+   <svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="${R.score}%"><circle cx="75" cy="75" r="62" fill="none" stroke="#22344F" stroke-width="9"/><circle cx="75" cy="75" r="62" fill="none" stroke="#E8B54A" stroke-width="9" stroke-linecap="round" stroke-dasharray="${circ * R.score / 100} ${circ}" transform="rotate(-90 75 75)"/><text x="75" y="86" text-anchor="middle" font-family="Readex Pro" font-size="34" font-weight="600" fill="#F7F2E8">${AR(R.score)}${pct}</text></svg>
+   <div style="font-size:24px;font-weight:600">${R.score >= 70 ? t('well') : t('again')}</div><div class="stars" style="font-size:22px">${stars(n)}</div>
+   ${R.prev != null ? `<div class="small" style="color:#A9B4C4">${R.score > R.prev ? t('better') : ''} (${AR(R.prev)}${pct} → ${AR(R.score)}${pct})</div>` : ''}</div>
+  <div class="sec row sp"><h2>${t('wbw')}</h2><span class="small">${t('approx')}</span></div>
+  <div class="sec chips">${R.per.map((p, i) => `<div class="chip" style="border-bottom:4px solid ${p.score >= 80 ? 'var(--hit)' : p.score >= 60 ? 'var(--near)' : 'var(--miss)'}"><span class="q">${ws[i]}</span><b style="color:${p.score >= 80 ? 'var(--hittx)' : p.score >= 60 ? 'var(--goldtx)' : 'var(--misstx)'}">${AR(p.score)}${pct}</b></div>`).join('')}</div>
+  <div class="sec"><div class="card row" style="background:var(--tip);border:0;align-items:flex-start"><span style="color:var(--goldtx)">${I.bulb}</span><div><b>${t('tip')}</b><div>${tip}</div></div></div></div>
+  <div class="sec"><div class="card"><div class="row sp"><b>${t('compare')}</b><button class="ib" id="pp" aria-label="${t('play')}" style="background:var(--ink);color:var(--bg);border:0;border-radius:50%">${I.play}</button></div><canvas id="cmp" style="width:100%;height:110px;display:block;margin-top:6px;background:var(--night);border-radius:14px"></canvas>
+   <div class="row small" style="gap:16px;margin-top:6px"><span>— <span style="color:var(--goldtx)">${t('ref')}</span></span><span>— ${t('you')}</span></div></div></div>
+  <div class="sec grid2" style="margin-top:18px"><a class="btn ghost" href="#train" style="text-decoration:none;color:inherit">${I.redo}${t('again')}</a><button class="btn gold" id="nx">${t('next')}</button></div>
+  <div class="sec"><button class="btn ghost" id="shr">${x('shareRes')}</button></div>`;
+  $('#shr').onclick = () => shareResult(R);
+  drawChart($('#cmp'), R.ref, R.att, 0);
+  $('#pp').onclick = async () => { const own = await idbGet('ref:' + vk(R.s, R.v)); const src = own?.blob ? {blob: own.blob} : R.refSrc; if (src) await playSrc(src); if (R.blob) await playSrc({blob: R.blob}); };
+  $('#nx').onclick = () => { const s2 = R.s, nv = R.v < su.v.length ? R.v + 1 : 1; const ns = R.v < su.v.length ? s2 : (s2 % 114) + 1; S.cur = {s: ns, v: R.v < su.v.length ? nv : 1}; save(); location.hash = '#train'; };
+}
+
+const INTERVALS = [0, 1, 3, 7, 14, 30];
+function vHifz() {
+  tabs('hifz');
+  const {s, v} = S.cur, su = SURA[s], key = vk(s, v), h = S.hifz[key] || {level: 0, due: today()};
+  const ws = words(su.v[v - 1][0]), hidePct = [0, 30, 60, 85, 100][Math.min(4, h.level)];
+  const hidden = ws.map((_, i) => ((i * 7 + 3) % 10) * 10 < hidePct);
+  const dueList = Object.entries(S.hifz).filter(([, x]) => x.due <= today()).map(([k]) => k).filter(k => k !== key);
+  app.innerHTML = `<div style="background:var(--night);color:#F7F2E8;min-height:calc(100vh - 72px);padding-bottom:24px">
+   <div class="top"><span style="width:44px"></span><div style="text-align:center"><div style="color:var(--gold);font-size:13px">${t('memo')}</div><div class="q" style="font-size:22px">${su.name} · ${AR(v)}</div></div><span style="width:44px"></span></div>
+   <div class="sec row sp small" style="color:#A9B4C4"><span>${t('level')} ${AR(Math.min(5, h.level + 1))} ${t('of')} ${AR(5)}</span><span>${t('hidePct')} ${AR(hidePct)}${S.lang === 'ar' ? '٪' : '%'} ${t('words')}</span></div>
+   <div class="sec" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">${[0, 1, 2, 3, 4].map(i => `<i style="height:6px;border-radius:6px;background:${i <= h.level ? 'var(--gold)' : '#22344F'}"></i>`).join('')}</div>
+   <div class="sec"><div style="background:#172840;border-radius:26px;padding:20px 14px;text-align:center"><p class="q verse" style="color:#F7F2E8">${ws.map((w, i) => hidden[i] ? `<button class="hide" data-i="${i}" aria-label="?" style="background:#22344F;border-color:#2A3C57"></button>` : `<span>${w}</span>`).join(' ')}</p>${S.lang !== 'ar' && su.v[v - 1][1] ? `<div class="small" style="color:#A9B4C4">${esc(su.v[v - 1][1])}</div>` : ''}</div></div>
+   <div class="sec grid2"><button class="btn" id="rv" style="border:1px solid #2A3C57">${t('reveal')}</button><button class="btn" id="pr" style="border:1px solid #2A3C57">${t('practice')}</button></div>
+   ${qari() ? `<div class="sec"><button class="btn" id="hp" style="border:1px solid #2A3C57">${I.play}${x('qListen')}</button></div>` : ''}
+   <div class="sec"><button class="btn gold" id="kn">${t('knew')}</button></div>
+   <div class="sec"><div style="background:#172840;border-radius:18px;padding:12px 14px"><b>${t('due')}</b><div class="small" style="color:#A9B4C4;margin-top:4px">${dueList.length ? dueList.map(k => { const [a, b] = k.split(':'); return `<button data-k="${k}" style="color:var(--gold);text-decoration:underline;margin-inline-end:10px;min-height:32px">${SURA[a].name} ${AR(b)}</button>`; }).join('') : t('noDue')}</div></div></div>
+   <div class="sec"><select id="pick" aria-label="${t('suras')}" style="width:100%;min-height:48px;border-radius:14px;background:#172840;border:1px solid #2A3C57;color:#F7F2E8;padding:0 12px">${Q.map(x => x.v.map((_, i) => `<option value="${x.id}:${i + 1}" ${x.id === s && i + 1 === v ? 'selected' : ''}>${x.name} – ${AR(i + 1)}</option>`).join('')).join('')}</select></div></div>`;
+  app.querySelectorAll('.hide').forEach(b => b.onclick = () => { b.outerHTML = `<span style="color:var(--gold)">${ws[+b.dataset.i]}</span>`; });
+  $('#rv').onclick = () => app.querySelectorAll('.hide').forEach(b => b.click());
+  if ($('#hp')) $('#hp').onclick = async () => { const own = await idbGet('ref:' + key); const q = qari(); playSrc(own?.blob ? {blob: own.blob} : {urls: QBASES.map(b => b + qFile(q, s, v))}); };
+  const setH = lvl => { const d = new Date(); d.setDate(d.getDate() + INTERVALS[Math.min(5, lvl)]); S.hifz[key] = {level: Math.max(0, Math.min(5, lvl)), due: dayStr(d)}; addTime(30); };
+  $('#kn').onclick = () => { setH(h.level + 1); if (h.level + 1 > 4) { const nv = v < su.v.length ? v + 1 : 1; S.cur = {s, v: nv}; save(); } vHifz(); };
+  $('#pr').onclick = () => { setH(h.level - 1); vHifz(); };
+  $('#pick').onchange = e => { const [a, b] = e.target.value.split(':'); S.cur = {s: +a, v: +b}; save(); vHifz(); };
+  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const [a, c] = b.dataset.k.split(':'); S.cur = {s: +a, v: +c}; save(); vHifz(); });
+}
+
+async function vStats() {
+  tabs('stats');
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
+  const dn = S.lang === 'ar' ? ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'] : S.lang === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['sön', 'mån', 'tis', 'ons', 'tor', 'fre', 'lör'];
+  const total = Object.values(S.secs).reduce((a, b) => a + b, 0);
+  const tried = Object.entries(S.verses).filter(([, x]) => x.tries).sort((a, b) => b[1].best - a[1].best);
+  const pct = S.lang === 'ar' ? '٪' : '%';
+  app.innerHTML = `<div class="top"><h1>${t('stats')}</h1><a class="ib" href="#settings" aria-label="${t('set')}" style="color:inherit">${I.gear}</a></div>
+   <div class="sec"><div class="card"><div class="row sp"><div class="row" style="gap:6px">${I.fire}<b style="font-size:20px">${AR(streakNow())} ${t('streak')}</b></div><span class="small">${t('best')}: ${AR(S.streak.best)}</span></div>
+    <div class="week" style="margin-top:12px">${days.map(d => `<div><i class="${S.secs[dayStr(d)] ? 'y' : ''}"></i>${dn[d.getDay()]}</div>`).join('')}</div></div></div>
+   <div class="sec" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${[[mastered(), t('mastered')], [Object.values(S.hifz).filter(x => x.level >= 4).length, t('hifz')], [Math.round(total / 60), t('min')]].map(([a, b]) => `<div class="card" style="text-align:center;padding:12px"><div style="font-size:22px;font-weight:600">${AR(a)}</div><div class="small">${b}</div></div>`).join('')}</div>
+   <div class="sec"><div class="card"><b>${t('acc')}</b><div style="display:grid;gap:8px;margin-top:10px">${tried.length ? tried.slice(0, 8).map(([k, x]) => { const [a, b] = k.split(':'); return `<div><div class="row sp small"><span>${SURA[a].name} ${AR(b)}</span><span>${AR(x.best)}${pct}</span></div><div class="bar"><i style="width:${x.best}%;background:${x.best >= 70 ? 'var(--hit)' : 'var(--near)'}"></i></div></div>`; }).join('') : `<span class="m">${t('noRec')}</span>`}</div></div></div>
+   <div class="sec"><div class="dark"><b>${t('firstVsNow')}</b><div class="m" style="font-size:13px">${SURA[S.cur.s].name} · ${t('ayah')} ${AR(S.cur.v)}</div>
+    <div class="grid2" style="margin-top:12px"><button class="btn" id="f1" style="border:1px solid #2A3C57">${I.play}${t('firstDay')}</button><button class="btn gold" id="f2">${I.play}${t('latest')}</button></div></div></div>`;
+  const pb = async k => { const b = await idbGet(k + ':' + vk(S.cur.s, S.cur.v)); if (!b) { toast(t('noRec')); return; } new Audio(URL.createObjectURL(b)).play().catch(() => {}); };
+  $('#f1').onclick = () => pb('first'); $('#f2').onclick = () => pb('last');
+}
+
+async function idbAll() {
+  try { const d = await db(); return await new Promise(r => { const out = {}, st = d.transaction('kv').objectStore('kv'), q = st.openCursor();
+    q.onsuccess = () => { const c = q.result; if (c) { out[c.key] = c.value; c.continue(); } else r(out); }; q.onerror = () => r(out); }); } catch (e) { return {...mem}; }
+}
+const b64 = blob => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
+async function exportBackup() {
+  const all = await idbAll(), kv = {};
+  for (const key in all) { if (key.startsWith('qc:')) continue; const v = all[key]; if (v instanceof Blob) kv[key] = {blob: await b64(v)}; else if (v && v.blob instanceof Blob) kv[key] = {curve: v.curve, blob: await b64(v.blob)}; else kv[key] = {curve: v && v.curve}; }
+  const data = new Blob([JSON.stringify({app: 'iqra', v: 1, date: today(), state: S, kv})], {type: 'application/json'}), name = 'iqra-backup-' + today() + '.json';
+  try { const dl = window.claude ? await window.claude.use('downloads') : null; if (dl) { await dl.save({filename: name, data}); return; } } catch (e) {}
+  const file = new File([data], name, {type: 'application/json'});
+  try { if (window.IQRA_NATIVE?.shareFile) { await window.IQRA_NATIVE.shareFile(data, name); return; } } catch (e) {}
+  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: 'IQRA'}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = name; document.body.append(a); a.click(); a.remove();
+}
+async function importBackup(f) {
+  let j; try { j = JSON.parse(await f.text()); if (j.app !== 'iqra' || !j.state) throw 0; } catch (e) { toast(x('bkErr')); return; }
+  const d = document.createElement('div'); d.className = 'sheet';
+  d.innerHTML = `<div role="dialog" aria-modal="true"><h2>${x('bkIn')}</h2><p>${x('bkQ')}</p><div class="grid2"><button class="btn ghost" id="no">${t('cancel')}</button><button class="btn gold" id="ys">${x('bkIn')}</button></div></div>`;
+  document.body.append(d); d.querySelector('#no').onclick = () => d.remove();
+  d.querySelector('#ys').onclick = async () => {
+    const toBlob = async u => (await fetch(u)).blob();
+    await idbClear();
+    for (const key in j.kv || {}) { const v = j.kv[key]; if (key.startsWith('ref:')) await idbSet(key, {curve: v.curve, blob: v.blob ? await toBlob(v.blob) : null}); else if (v.blob) await idbSet(key, await toBlob(v.blob)); }
+    S = Object.assign(blank(), j.state); save(); setLang(); d.remove(); toast(x('bkOk')); location.hash = '#home'; route();
+  };
+}
+async function calibrate() {
+  const m = $('#ncm');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: true}});
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(), an = ctx.createAnalyser(); an.fftSize = 2048; ctx.createMediaStreamSource(stream).connect(an);
+    const buf = new Float32Array(2048), vals = []; m.textContent = x('noiseRun');
+    const t0 = performance.now();
+    await new Promise(r => { const loop = () => { an.getFloatTimeDomainData(buf); let s2 = 0; for (let i = 0; i < buf.length; i++) s2 += buf[i] * buf[i]; vals.push(Math.sqrt(s2 / buf.length)); if (performance.now() - t0 < 2000) setTimeout(loop, 30); else r(); }; loop(); });
+    stream.getTracks().forEach(q => q.stop()); ctx.close && ctx.close();
+    vals.sort((a, b) => a - b); const noise = vals[Math.floor(vals.length * 0.8)] || 0;
+    S.gate = Math.min(0.05, Math.max(0.012, noise * 2.5)); save(); vSettings();
+  } catch (e) { m.textContent = t('micNo'); }
+}
+function vSettings() {
+  tabs('stats');
+  app.innerHTML = header('stats', t('set'), '') + `
+   <div class="sec"><h2>${t('lang')}</h2><div class="seg" style="margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr))">${['ar', 'sv', 'en'].map(l => `<button aria-pressed="${S.lang === l}" data-l="${l}">${{ar: 'العربية', sv: 'Svenska', en: 'English'}[l]}</button>`).join('')}</div></div>
+   <div class="sec"><h2>${t('dgoal')}</h2><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px">${[5, 10, 20].map(m => `<button aria-pressed="${S.daily === m}" data-m="${m}">${AR(m)} ${t('min')}</button>`).join('')}</div></div>
+   ${window.IQRA_NATIVE ? `<div class="sec"><h2>${x('remT')}</h2><p class="small">${x('remS')}</p>
+    <div style="display:grid;gap:8px;margin-top:8px">${k('prayers').map((p, i) => `<label class="row sp card" style="padding:10px 14px"><span>${p}</span><input type="time" id="rt${i}" value="${(S.rem && S.rem.t[i]) || ['05:30', '12:30', '15:00', '17:30', '19:30'][i]}" style="min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px"></label>`).join('')}</div>
+    <div class="grid2" style="margin-top:10px"><button class="btn gold" id="rs1">${x('on')}</button><button class="btn ghost" id="rs0">${x('off')}</button></div>
+    <p class="small" id="rsm">${S.rem && S.rem.on ? (x('remOn')) : ''}</p></div>` : ''}
+   <div class="sec"><h2>${t('reciter')}</h2><div class="card list" style="padding:0;overflow:hidden;margin-top:8px">${[...QARIS.map(q => [q.id, qName(q), q.st]), ['off', x('qOffOpt'), '']].map(([id, n, st]) => `<button class="row" data-q="${id}" aria-pressed="${(S.qari || QARIS[0].id) === id}" style="width:100%;text-align:start;padding:12px 14px;min-height:52px;border-bottom:1px solid var(--line)"><span style="flex:1"><b>${esc(n)}</b>${st ? `<span class="small" style="display:block">${st}</span>` : ''}</span>${(S.qari || QARIS[0].id) === id ? '<span style="color:var(--goldtx)">✓</span>' : ''}</button>`).join('')}</div><p class="small">${x('qS')}</p></div>
+   <div class="sec"><h2>${x('theme')}</h2><div class="seg" style="margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr))">${['', 'light', 'dark'].map(m => `<button aria-pressed="${(S.theme || '') === m}" data-th="${m}">${x('th_' + (m || 'auto'))}</button>`).join('')}</div></div>
+   <div class="sec"><h2>${x('txt')}</h2><div class="seg" style="margin-top:8px;grid-template-columns:repeat(4,minmax(0,1fr))">${[0.85, 1, 1.2, 1.4].map(z => `<button aria-pressed="${(S.qs || 1) === z}" data-z="${z}" aria-label="${x('txt')} ${Math.round(z * 100)}%"><span class="q" style="font-size:${Math.round(18 * z)}px">ب</span></button>`).join('')}</div></div>
+   <div class="sec"><h2>${x('ram')}</h2><label class="row sp card" style="padding:10px 14px;margin-top:8px"><span>${x('ramStart')}</span><input type="date" id="rmd" value="${ramInfo().start}" style="min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px"></label><p class="small">${x('ramS')}</p></div>
+   <div class="sec"><h2>${x('noise')}</h2><p class="small">${x('noiseS')}</p><div class="grid2"><button class="btn ghost" id="nc">${x('noiseGo')}</button><button class="btn ghost" id="nr" ${S.gate ? '' : 'disabled style="opacity:.5"'}>${x('noiseReset')}</button></div><p class="small" id="ncm" role="status">${S.gate ? x('noiseOk') + ' (' + S.gate.toFixed(3) + ')' : ''}</p></div>
+   <div class="sec"><h2>${x('bk')}</h2><p class="small">${x('bkS')}</p><div class="grid2"><button class="btn ghost" id="bko">${x('bkOut')}</button><label class="btn ghost" style="cursor:pointer">${x('bkIn')}<input type="file" id="bki" accept="application/json,.json" hidden></label></div></div>
+   <div class="sec"><button class="btn gold" id="inv">${x('inv')}</button></div>
+   <div class="sec"><div class="card"><p style="margin:0">${t('privacy')}</p></div></div>
+   <div class="sec"><button class="btn ghost" id="dl" style="color:var(--misstx)">${t('del')}</button></div>
+   <div class="sec"><h2>${t('credits')}</h2><p class="small">Quran text: Uthmani text from The Noble Qur'an Encyclopedia (quranenc.com), via the quran-json project (CC BY-SA 4.0). Swedish translation: Knut Bernström, via tanzil.net. English translation: Saheeh International, via tanzil.net. Recitation audio: Quran Foundation (Quran.com) – reciters ${QARIS.map(q => esc(q.n)).join(', ')}. Fonts: Amiri Quran, Readex Pro (SIL Open Font License). Page and juz division: quran-meta (MIT). Pitch detection: YIN algorithm, runs on this device.</p>
+   <p class="small"><a href="integritet.html">${x('pol')}</a> · <a href="villkor.html">${x('terms')}</a></p>
+   <p class="small"><a href="https://quranenc.com/en/home">quranenc.com</a> · <a href="https://tanzil.net">tanzil.net</a></p><p class="small">IQRA · v1.0</p></div>`;
+  app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { S.lang = b.dataset.l; save(); setLang(); vSettings(); });
+  app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.daily = +b.dataset.m; save(); vSettings(); });
+  app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { S.qari = b.dataset.q; save(); vSettings(); });
+  app.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { S.theme = b.dataset.th || undefined; save(); setLang(); vSettings(); });
+  app.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { S.qs = +b.dataset.z; save(); setLang(); vSettings(); });
+  $('#rmd').onchange = e => { if (e.target.value) { S.ramStart = e.target.value; save(); } };
+  $('#inv').onclick = invite;
+  $('#nc').onclick = calibrate;
+  $('#nr').onclick = () => { delete S.gate; gateOverride = null; save(); vSettings(); };
+  $('#bko').onclick = exportBackup;
+  $('#bki').onchange = e => { const f = e.target.files[0]; if (f) importBackup(f); };
+  if (window.IQRA_NATIVE && $('#rs1')) {
+    $('#rs1').onclick = async () => { const times = [0, 1, 2, 3, 4].map(i => $('#rt' + i).value || '12:00');
+      const texts = k('prayers').map(p => x('remTxt', {p}));
+      let ok = false; try { ok = await window.IQRA_NATIVE.scheduleReminders(times, texts); } catch (e) {}
+      S.rem = {on: ok, t: times}; save(); $('#rsm').textContent = ok ? (x('remOn')) : (x('remNo')); };
+    $('#rs0').onclick = async () => { try { await window.IQRA_NATIVE.cancelReminders(); } catch (e) {} S.rem = {on: false, t: (S.rem && S.rem.t) || []}; save(); $('#rsm').textContent = ''; };
+  }
+  $('#dl').onclick = () => {
+    const d = document.createElement('div'); d.className = 'sheet';
+    d.innerHTML = `<div role="dialog" aria-modal="true"><h2>${t('del')}</h2><p>${t('delQ')}</p><div class="grid2"><button class="btn ghost" id="no">${t('cancel')}</button><button class="btn" id="ys" style="background:var(--miss);color:#fff">${t('yes')}</button></div></div>`;
+    document.body.append(d); d.querySelector('#no').onclick = () => d.remove();
+    d.querySelector('#ys').onclick = async () => { await idbClear(); const l = S.lang; S = blank(); S.lang = l; save(); d.remove(); toast(t('deleted')); location.hash = ''; route(); };
+  };
+}
+
+function route() {
+  if (rec) rec.stop();
+  setLang();
+  const h = location.hash.slice(1);
+  if (!S.onboarded) return vOnboard(0);
+  window.scrollTo(0, 0);
+  const need = h.startsWith('sura-') ? +h.slice(5) : (['train', 'result', 'hifz', 'home', ''].includes(h) ? S.cur.s : 0);
+  if (need >= 1 && need <= 114 && (!SURA[need] || (SURA[need].full && SURA[need].lang !== S.lang) || (S.lang !== 'ar' && !SURA[need].full && S.lang !== 'sv'))) {
+    app.innerHTML = `<p class="sec m" style="margin-top:40px;text-align:center">${k('loading')}</p>`;
+    ensureSura(need).then(() => route()).catch(() => { app.innerHTML = `<p class="sec m" style="margin-top:40px">${k('loadErr')}</p>`; });
+    return;
+  }
+  if (h.startsWith('sura-')) return vSura(+h.slice(5));
+  if (h === 'suras') return vSuras();
+  if (h.startsWith('read-')) return vRead(+h.slice(5));
+  if (h === 'khatm') return vKhatm();
+  ({train: vTrain, result: vResult, hifz: vHifz, stats: vStats, settings: vSettings}[h] || vHome)();
+}
+addEventListener('hashchange', route);
+route();
+try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register('sw.js'); } catch (e) {}
+}
+</script>
+</body>
+</html>
