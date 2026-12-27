@@ -1,0 +1,19 @@
+name: Rapportera ett fel / Report a bug / أبلغ عن خطأ
+description: Något fungerar inte i IQRA.
+labels: [fel]
+body:
+  - type: textarea
+    id: vad
+    attributes:
+      label: Vad hände? / What happened?
+      description: Skriv inga personuppgifter här – sidan är offentlig.
+    validations: { required: true }
+  - type: input
+    id: var
+    attributes:
+      label: Var i appen? (t.ex. Träna, sura 1 vers 2)
+  - type: dropdown
+    id: enhet
+    attributes:
+      label: Telefon / webbläsare
+      options: [iPhone – Safari, Android – Chrome, Dator, Annat]

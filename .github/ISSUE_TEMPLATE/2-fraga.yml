@@ -1,0 +1,10 @@
+name: Fråga eller förslag / Question or idea / سؤال أو اقتراح
+description: Har du en fråga, en idé eller vill du nå oss privat?
+labels: [fråga]
+body:
+  - type: textarea
+    id: text
+    attributes:
+      label: Din fråga eller ditt förslag
+      description: Sidan är offentlig. Vill du nå oss privat, skriv det här så hör vi av oss om en privat kontaktväg.
+    validations: { required: true }
